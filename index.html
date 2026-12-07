@@ -126,7 +126,7 @@
             📊 成績總覽明細
           </button>
           <button type="button" id="tab-btn-settings" onclick="switchAdminTab('settings')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
-            ⚙️ 測驗及格設定
+            ⚙️ 測驗期間與及格設定
           </button>
           <button type="button" id="tab-btn-bank" onclick="switchAdminTab('bank')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
             📚 題庫與詳解檢視
@@ -226,7 +226,7 @@
         </div>
 
         <div id="admin-fetch-status" class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium">
-          正在準備載入 Google 試算表「結果明細」...
+          ⏳ 尚未載入成績明細，請點擊「🔄 重新整理明細」同步資料。
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -239,7 +239,7 @@
                   <th class="py-3 px-4 font-bold">姓名</th>
                   <th class="py-3 px-4 font-bold">身分證字號</th>
                   <th class="py-3 px-4 font-bold text-center">作答次數</th>
-                  <th class="py-3 px-4 font-bold text-center">卷別</th>
+                  <th class="py-3 px-4 font-bold text-center">測驗卷別</th>
                   <th class="py-3 px-4 font-bold text-center">本次得分</th>
                   <th class="py-3 px-4 font-bold text-center">平均分數</th>
                   <th class="py-3 px-4 font-bold text-center">答對題數</th>
@@ -252,18 +252,44 @@
         </div>
       </div>
 
-      <!-- TAB 2: Pass Score Settings -->
-      <div id="admin-tab-settings" class="hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-        <h3 class="text-base font-bold text-slate-900">測驗及格門檻分數設定</h3>
-        <div class="max-w-xs">
-          <label for="setting-pass-score" class="block text-xs font-bold text-slate-700 mb-1.5">及格分數標準（0－100 分）</label>
-          <input type="number" id="setting-pass-score" min="0" max="100" value="80" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+      <!-- TAB 2: Exam Schedule & Pass Score Settings -->
+      <div id="admin-tab-settings" class="hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📅 考試開放期間設定</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">設定後，考生僅能於開放起訖時間內進入作答；若留空則代表不限制開放時間。</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 max-w-2xl">
+            <div>
+              <label for="setting-exam-start" class="block text-xs font-bold text-slate-700 mb-1.5">開放開始時間（選填）</label>
+              <input type="datetime-local" id="setting-exam-start" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label for="setting-exam-end" class="block text-xs font-bold text-slate-700 mb-1.5">開放截止時間（選填）</label>
+              <input type="datetime-local" id="setting-exam-end" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" onclick="clearExamPeriodInputs()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              🧹 清除時間限制（全時段開放）
+            </button>
+            <span id="current-period-preview" class="text-xs font-medium text-blue-700"></span>
+          </div>
         </div>
-        <div class="pt-2 flex items-center gap-3">
+
+        <hr class="border-slate-100" />
+
+        <div>
+          <h3 class="text-base font-bold text-slate-900">🎯 測驗及格門檻分數設定</h3>
+          <div class="max-w-xs mt-3">
+            <label for="setting-pass-score" class="block text-xs font-bold text-slate-700 mb-1.5">及格分數標準（0－100 分）</label>
+            <input type="number" id="setting-pass-score" min="0" max="100" value="80" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center gap-3">
           <button type="button" onclick="saveAdminSettings()" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition cursor-pointer">
-            💾 儲存設定並套用
+            💾 儲存設定並同步至試算表
           </button>
-          <span id="setting-saved-msg" class="hidden text-sm font-semibold text-emerald-600">✅ 設定已成功儲存！</span>
+          <span id="setting-saved-msg" class="hidden text-sm font-semibold text-emerald-600">✅ 設定已儲存並同步至 Google 試算表！</span>
         </div>
       </div>
 
@@ -319,6 +345,9 @@
         </div>
         <p class="text-xs sm:text-sm text-blue-800" id="attempt-history-detail">
           尚未有作答紀錄。完成作答後系統將自動寄信通知承辦人。
+        </p>
+        <p class="text-xs font-semibold text-slate-600 pt-1 border-t border-blue-200/60" id="candidate-period-banner">
+          📅 考試開放期間：不限時段
         </p>
       </div>
 
@@ -886,7 +915,9 @@
     let editingUserIndex = null;
     let adminRecordsCache = [];
     let examPolicy = {
-      passScore: Number(localStorage.getItem("ht_pass_score")) || 80
+      passScore: Number(localStorage.getItem("ht_pass_score")) || 80,
+      examStart: localStorage.getItem("ht_exam_start") || "",
+      examEnd: localStorage.getItem("ht_exam_end") || ""
     };
 
     // 預設使用者權限清單（可由管理者新增/修改/刪除，並同步至 Google Sheets「使用者權限」分頁）
@@ -914,9 +945,9 @@
 
     // 初始化套用狀態
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("setting-pass-score").value = examPolicy.passScore;
-      document.getElementById("stat-pass-label").textContent = examPolicy.passScore;
+      applyPolicyToUI();
       syncUsersFromSheets(true);
+      syncSettingsFromSheets(true);
 
       if (isAdminLoggedIn) {
         enterAdminDashboard();
@@ -924,6 +955,56 @@
         showPortalLoginScreen();
       }
     });
+
+    function formatDisplayDateTime(dtStr) {
+      if (!dtStr) return "";
+      return dtStr.replace("T", " ");
+    }
+
+    function getExamPeriodStatus() {
+      const now = new Date();
+      const start = examPolicy.examStart ? new Date(examPolicy.examStart) : null;
+      const end = examPolicy.examEnd ? new Date(examPolicy.examEnd) : null;
+
+      if (start && !isNaN(start.getTime()) && now < start) {
+        return {
+          open: false,
+          reason: `考試尚未開放，開放時間為 ${formatDisplayDateTime(examPolicy.examStart)} 起。`
+        };
+      }
+      if (end && !isNaN(end.getTime()) && now > end) {
+        return {
+          open: false,
+          reason: `本次考試已於 ${formatDisplayDateTime(examPolicy.examEnd)} 截止作答。`
+        };
+      }
+      return { open: true, reason: "" };
+    }
+
+    function getExamPeriodLabel() {
+      const s = formatDisplayDateTime(examPolicy.examStart);
+      const e = formatDisplayDateTime(examPolicy.examEnd);
+      if (s && e) return `${s} ～ ${e}`;
+      if (s) return `${s} 起（無截止時間）`;
+      if (e) return `即日起 ～ ${e} 止`;
+      return "全時段開放（未設定時間限制）";
+    }
+
+    function applyPolicyToUI() {
+      const passInput = document.getElementById("setting-pass-score");
+      const startInput = document.getElementById("setting-exam-start");
+      const endInput = document.getElementById("setting-exam-end");
+      const passLabel = document.getElementById("stat-pass-label");
+      const previewEl = document.getElementById("current-period-preview");
+      const candBanner = document.getElementById("candidate-period-banner");
+
+      if (passInput) passInput.value = examPolicy.passScore;
+      if (startInput) startInput.value = examPolicy.examStart;
+      if (endInput) endInput.value = examPolicy.examEnd;
+      if (passLabel) passLabel.textContent = examPolicy.passScore;
+      if (previewEl) previewEl.textContent = `目前設定：${getExamPeriodLabel()}`;
+      if (candBanner) candBanner.textContent = `📅 考試開放期間：${getExamPeriodLabel()}`;
+    }
 
     // ==================== 統一入口登入與權限控制 ====================
     function toggleLoginPasswordVisibility() {
@@ -1040,7 +1121,12 @@
       document.getElementById("readonly-empid").textContent = user.account;
 
       selectedPaperOption = user.assignedPaper || "RANDOM";
+      applyPolicyToUI();
       refreshCandidateAttemptUI(user.account);
+      syncSettingsFromSheets(true).then(() => {
+        applyPolicyToUI();
+        refreshCandidateAttemptUI(user.account);
+      });
       syncCandidateHistoryFromSheets(user.account);
     }
 
@@ -1072,6 +1158,19 @@
       const detailEl = document.getElementById("attempt-history-detail");
       const startBtn = document.getElementById("btn-start-exam");
       const boxEl = document.getElementById("candidate-attempt-box");
+      const periodCheck = getExamPeriodStatus();
+
+      if (!periodCheck.open && count < 2) {
+        boxEl.className = "mb-6 p-4 rounded-2xl bg-rose-50/90 border border-rose-200 space-y-2";
+        titleEl.textContent = "⛔ 目前非考試開放期間";
+        badgeEl.textContent = "未開放作答";
+        badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-700 text-white";
+        detailEl.textContent = periodCheck.reason;
+        startBtn.disabled = true;
+        startBtn.textContent = "目前非考試開放時段";
+        startBtn.className = "w-full py-3.5 px-6 rounded-xl bg-slate-300 text-slate-500 font-bold text-base cursor-not-allowed";
+        return;
+      }
 
       if (count === 0) {
         boxEl.className = "mb-6 p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-2";
@@ -1106,6 +1205,13 @@
 
     function startSecondAttempt() {
       if (!currentLoggedInUser) return;
+      const periodCheck = getExamPeriodStatus();
+      if (!periodCheck.open) {
+        showModal("非考試開放期間", periodCheck.reason, [
+          { text: "確定", className: "px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold cursor-pointer" }
+        ]);
+        return;
+      }
       const scores = getUserScores(currentLoggedInUser.account);
       if (scores.length >= 2) {
         showModal("已達作答次數上限", "每位考生最多僅有 2 次作答機會，您已完成全部作答。", [
@@ -1305,8 +1411,8 @@
         [
           { text: "取消", className: "px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer" },
           {
-            text: "確認刪除",
-            className: "px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold cursor-pointer",
+            text: "確定刪除",
+            className: "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer",
             onClick: () => {
               authorizedUsers.splice(index, 1);
               persistUsersLocally();
@@ -1320,7 +1426,7 @@
     async function saveUsersToSheets() {
       const status = document.getElementById("user-sync-status");
       status.className = "p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium";
-      status.textContent = "⏳ 正在將最新使用者權限與指派卷別寫入 Google 試算表「使用者權限」分頁...";
+      status.textContent = "⏳ 正在將使用者權限名單同步儲存至 Google 試算表「使用者權限」分頁...";
 
       try {
         await fetch(GOOGLE_APPS_SCRIPT_URL, {
@@ -1334,47 +1440,116 @@
           })
         });
         status.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium";
-        status.textContent = "✅ 已成功將使用者權限名單同步儲存至 Google 試算表「使用者權限」分頁！";
-      } catch (e) {
+        status.textContent = `✅ 已成功同步儲存 ${authorizedUsers.length} 筆使用者權限至 Google 試算表！`;
+      } catch (err) {
         status.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium";
-        status.textContent = "❌ 雲端同步失敗，目前變更已儲存於本機瀏覽器。";
+        status.textContent = "❌ 同步儲存失敗，請確認網路連線或 Apps Script 部署狀態。";
       }
     }
 
     async function syncUsersFromSheets(silent = false) {
+      if (!GOOGLE_APPS_SCRIPT_URL) return;
       const status = document.getElementById("user-sync-status");
       if (!silent && status) {
         status.className = "p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium";
-        status.textContent = "⏳ 正在從 Google 試算表讀取最新使用者權限名單...";
+        status.textContent = "⏳ 正在從 Google 試算表「使用者權限」載入最新名單...";
       }
+
       try {
         const res = await fetch(`${GOOGLE_APPS_SCRIPT_URL}?action=getUsers`);
         const json = await res.json();
         if (json.status === "success" && Array.isArray(json.users) && json.users.length > 0) {
           authorizedUsers = json.users;
           persistUsersLocally();
-          if (document.getElementById("admin-users-tbody")) renderUsersTable();
+          if (document.getElementById("admin-users-tbody")) {
+            renderUsersTable();
+          }
           if (!silent && status) {
             status.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium";
-            status.textContent = `✅ 已從雲端載入 ${authorizedUsers.length} 筆使用者權限設定。`;
+            status.textContent = `✅ 已從試算表成功載入 ${authorizedUsers.length} 筆使用者權限資料。`;
           }
+        } else if (!silent && status) {
+          status.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium";
+          status.textContent = "⚠️ 試算表「使用者權限」尚無資料，目前維持本機預設名單。";
         }
       } catch (err) {
         if (!silent && status) {
-          status.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium";
-          status.textContent = "⚠️ 尚未在試算表建立「使用者權限」分頁或尚未更新 Code.gs，目前使用本機帳號清單。";
+          status.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium";
+          status.textContent = "❌ 從試算表載入失敗，請確認 Apps Script 是否已更新並重新部署。";
         }
       }
     }
 
-    function saveAdminSettings() {
+    function clearExamPeriodInputs() {
+      document.getElementById("setting-exam-start").value = "";
+      document.getElementById("setting-exam-end").value = "";
+      document.getElementById("current-period-preview").textContent = "已清除輸入框（請點擊下方「儲存設定」套用）";
+    }
+
+    async function saveAdminSettings() {
+      const startVal = document.getElementById("setting-exam-start").value;
+      const endVal = document.getElementById("setting-exam-end").value;
+
+      if (startVal && endVal && new Date(startVal) >= new Date(endVal)) {
+        showModal("時間設定錯誤", "「開放截止時間」必須晚於「開放開始時間」，請重新確認！", [
+          { text: "確定", className: "px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold cursor-pointer" }
+        ]);
+        return;
+      }
+
       examPolicy.passScore = Math.max(0, Math.min(100, Number(document.getElementById("setting-pass-score").value) || 80));
+      examPolicy.examStart = startVal;
+      examPolicy.examEnd = endVal;
+
       localStorage.setItem("ht_pass_score", String(examPolicy.passScore));
-      document.getElementById("stat-pass-label").textContent = examPolicy.passScore;
+      localStorage.setItem("ht_exam_start", examPolicy.examStart);
+      localStorage.setItem("ht_exam_end", examPolicy.examEnd);
+      applyPolicyToUI();
 
       const msg = document.getElementById("setting-saved-msg");
+      msg.textContent = "⏳ 正在儲存並同步至 Google 試算表...";
+      msg.className = "text-sm font-semibold text-blue-600";
       msg.classList.remove("hidden");
-      setTimeout(() => msg.classList.add("hidden"), 3000);
+
+      try {
+        await fetch(GOOGLE_APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveSettings",
+            adminKey: ADMIN_CREDENTIALS.password,
+            passScore: examPolicy.passScore,
+            examStart: examPolicy.examStart,
+            examEnd: examPolicy.examEnd
+          })
+        });
+        msg.textContent = "✅ 考試開放期間與及格設定已儲存並同步至 Google 試算表！";
+        msg.className = "text-sm font-semibold text-emerald-600";
+      } catch (e) {
+        msg.textContent = "✅ 設定已儲存於本機（雲端同步失敗，請檢查網路）。";
+        msg.className = "text-sm font-semibold text-amber-600";
+      }
+      setTimeout(() => msg.classList.add("hidden"), 4000);
+    }
+
+    async function syncSettingsFromSheets(silent = false) {
+      if (!GOOGLE_APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(`${GOOGLE_APPS_SCRIPT_URL}?action=getSettings`);
+        const json = await res.json();
+        if (json.status === "success" && json.settings) {
+          examPolicy.passScore = Number(json.settings.passScore) || 80;
+          examPolicy.examStart = json.settings.examStart || "";
+          examPolicy.examEnd = json.settings.examEnd || "";
+          localStorage.setItem("ht_pass_score", String(examPolicy.passScore));
+          localStorage.setItem("ht_exam_start", examPolicy.examStart);
+          localStorage.setItem("ht_exam_end", examPolicy.examEnd);
+          applyPolicyToUI();
+        }
+      } catch (e) {
+        // 若試算表尚未建立設定分頁則保留本機設定
+      }
     }
 
     // 從 Google Sheets 同步成績明細（需搭配新版 Code.gs）
@@ -1529,6 +1704,14 @@
     function startExam() {
       if (!currentLoggedInUser) {
         showPortalLoginScreen();
+        return;
+      }
+
+      const periodCheck = getExamPeriodStatus();
+      if (!periodCheck.open) {
+        showModal("非考試開放期間", periodCheck.reason, [
+          { text: "確定", className: "px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold cursor-pointer" }
+        ]);
         return;
       }
 
