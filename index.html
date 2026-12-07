@@ -1714,23 +1714,16 @@
         ]);
         return;
       }
-
-      const existingScores = getUserScores(currentLoggedInUser.account);
-      if (existingScores.length >= 2) {
-        showModal("已達作答次數上限", "您已完成 2 次作答，無法再次進入測驗。", [
-          { text: "確定", className: "px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold cursor-pointer" }
-        ]);
-        return;
-      }
-
+      const idKey = String(currentLoggedInUser.account).toUpperCase();
       candidateInfo = {
         unit: currentLoggedInUser.unit,
         name: currentLoggedInUser.name,
-        empId: String(currentLoggedInUser.account).toUpperCase()
+        empId: idKey
       };
 
       const assigned = currentLoggedInUser.assignedPaper || "RANDOM";
       if (assigned === "RANDOM") {
+        // 每次進入測驗皆重新隨機抽卷（第 1 次與第 2 次皆為獨立隨機抽卷）
         const keys = ["A", "B", "C"];
         activePaperKey = keys[Math.floor(Math.random() * keys.length)];
       } else {
@@ -1973,6 +1966,7 @@
 
       const score = correctCount * 10;
       const idKey = String(candidateInfo.empId).toUpperCase();
+
       const prevScores = getUserScores(idKey);
       const updatedScores = prevScores.concat([score]);
       userAttemptHistoryMap[idKey] = updatedScores;
