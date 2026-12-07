@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>「健康台灣深耕計畫」第二階段經費規範線上測驗系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/20 text-blue-200 border border-blue-400/30 mb-1.5">
+          <span>教育訓練與合規評量</span>
+          <span>•</span>
+          <span>116－118 年度</span>
+        </div>
+        <h1 class="text-lg sm:text-2xl font-bold tracking-tight">
+          「健康台灣深耕計畫」第二階段經費編列及支用規範測驗
+        </h1>
+      </div>
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <span id="header-user-badge" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-blue-100 border border-white/15">
+          👤 未登入
+        </span>
+        <button id="btn-logout-user" onclick="logoutCurrentUser()" class="hidden px-3.5 py-2 rounded-lg text-sm font-medium bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 transition cursor-pointer">
+          登出系統
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- STEP 0-LOGIN: Unified Portal Login Screen (Must login before exam or admin) -->
+    <section id="screen-login" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-md mx-auto">
+      <div class="text-center border-b border-slate-100 pb-5 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center text-2xl mx-auto mb-3 border border-blue-100">
+          🔐
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">系統身分驗證登入</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">請輸入您的帳號與密碼進行登入後方可進入測驗或管理後台</p>
+      </div>
+
+      <!-- Role Switch Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+        <button type="button" id="login-role-user" onclick="switchLoginRole('user')" class="py-2 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-xs transition cursor-pointer">
+          👤 考生登入
+        </button>
+        <button type="button" id="login-role-admin" onclick="switchLoginRole('admin')" class="py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          🛡️ 管理者登入
+        </button>
+      </div>
+
+      <div class="space-y-4 mb-5">
+        <div>
+          <label for="login-account" id="login-account-label" class="block text-sm font-semibold text-slate-700 mb-1.5">考生帳號（身分證字號）</label>
+          <input type="text" id="login-account" placeholder="請輸入身分證字號" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" onkeydown="if(event.key==='Enter') handlePortalLogin()" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">登入密碼</label>
+          <div class="relative">
+            <input type="password" id="login-password" placeholder="請輸入密碼" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" onkeydown="if(event.key==='Enter') handlePortalLogin()" />
+            <button type="button" id="btn-toggle-login-password" onclick="toggleLoginPasswordVisibility()" aria-label="顯示或隱藏密碼" title="顯示／隱藏密碼" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 transition cursor-pointer">
+              <!-- Eye Icon (Show Password) -->
+              <svg id="icon-eye-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+              </svg>
+              <!-- Eye Off Icon (Hide Password) -->
+              <svg id="icon-eye-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-5 h-5 hidden">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="login-error-box" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+        帳號或密碼錯誤，請重新確認。
+      </div>
+
+      <button type="button" onclick="handlePortalLogin()" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+        確認登入
+      </button>
+    </section>
+
+    <!-- STEP 0-ADMIN: Admin Management Dashboard -->
+    <section id="screen-admin" class="hidden space-y-6">
+      <!-- Admin Header & Navigation Tabs -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-1">管理者控制台</span>
+          <h2 class="text-xl font-bold text-slate-900">教育訓練測驗後台管理中心</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="tab-btn-users" onclick="switchAdminTab('users')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-blue-700 text-white transition cursor-pointer">
+            👥 使用者權限與卷別
+          </button>
+          <button type="button" id="tab-btn-records" onclick="switchAdminTab('records')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+            📊 成績總覽明細
+          </button>
+          <button type="button" id="tab-btn-settings" onclick="switchAdminTab('settings')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+            ⚙️ 測驗及格設定
+          </button>
+          <button type="button" id="tab-btn-bank" onclick="switchAdminTab('bank')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+            📚 題庫與詳解檢視
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 0: User Permissions & Paper Assignment -->
+      <div id="admin-tab-users" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <input type="text" id="user-search-input" oninput="renderUsersTable()" placeholder="搜尋身分證字號、單位或姓名..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <select id="user-paper-filter" onchange="renderUsersTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="ALL">全部指派模式</option>
+              <option value="RANDOM">🎲 隨機抽卷</option>
+              <option value="A">指定 A 卷</option>
+              <option value="B">指定 B 卷</option>
+              <option value="C">指定 C 卷</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openUserEditorModal(null)" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              ➕ 新增使用者
+            </button>
+            <button type="button" onclick="saveUsersToSheets()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              ☁️ 同步儲存至試算表
+            </button>
+            <button type="button" onclick="syncUsersFromSheets(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">
+              🔄 從試算表載入
+            </button>
+          </div>
+        </div>
+
+        <div id="user-sync-status" class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium">
+          💡 提示：新增或修改使用者權限與測驗卷別後，請點擊「☁️ 同步儲存至試算表」，讓其他裝置的考生都能即時登入。
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs">
+                  <th class="py-3 px-4 font-bold">帳號（身分證字號）</th>
+                  <th class="py-3 px-4 font-bold">密碼</th>
+                  <th class="py-3 px-4 font-bold">單位／科別</th>
+                  <th class="py-3 px-4 font-bold">姓名</th>
+                  <th class="py-3 px-4 font-bold text-center">指派測驗卷別</th>
+                  <th class="py-3 px-4 font-bold text-center">帳號狀態</th>
+                  <th class="py-3 px-4 font-bold text-center">操作</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: Records & Analytics -->
+      <div id="admin-tab-records" class="hidden space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">總作答人次</div>
+            <div id="stat-total-count" class="text-2xl font-extrabold text-slate-900 mt-1">0 人</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">平均分數</div>
+            <div id="stat-avg-score" class="text-2xl font-extrabold text-blue-700 mt-1">0.0 分</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">及格率（≥ <span id="stat-pass-label">80</span> 分）</div>
+            <div id="stat-pass-rate" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500">未達標準人數</div>
+            <div id="stat-fail-count" class="text-2xl font-extrabold text-rose-600 mt-1">0 人</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <input type="text" id="admin-search-input" oninput="renderAdminRecordsTable()" placeholder="搜尋單位、姓名或身分證字號..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <select id="admin-paper-filter" onchange="renderAdminRecordsTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="ALL">全部卷別</option>
+              <option value="A 卷">A 卷</option>
+              <option value="B 卷">B 卷</option>
+              <option value="C 卷">C 卷</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="fetchRecordsFromSheets()" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold cursor-pointer">
+              🔄 重新整理明細
+            </button>
+            <button type="button" onclick="exportAdminRecordsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              📥 匯出 CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-fetch-status" class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium">
+          正在準備載入 Google 試算表「結果明細」...
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs">
+                  <th class="py-3 px-4 font-bold">交卷時間</th>
+                  <th class="py-3 px-4 font-bold">單位／科別</th>
+                  <th class="py-3 px-4 font-bold">姓名</th>
+                  <th class="py-3 px-4 font-bold">身分證字號</th>
+                  <th class="py-3 px-4 font-bold text-center">作答次數</th>
+                  <th class="py-3 px-4 font-bold text-center">卷別</th>
+                  <th class="py-3 px-4 font-bold text-center">本次得分</th>
+                  <th class="py-3 px-4 font-bold text-center">平均分數</th>
+                  <th class="py-3 px-4 font-bold text-center">答對題數</th>
+                  <th class="py-3 px-4 font-bold text-center">作答耗時</th>
+                </tr>
+              </thead>
+              <tbody id="admin-records-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Pass Score Settings -->
+      <div id="admin-tab-settings" class="hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">測驗及格門檻分數設定</h3>
+        <div class="max-w-xs">
+          <label for="setting-pass-score" class="block text-xs font-bold text-slate-700 mb-1.5">及格分數標準（0－100 分）</label>
+          <input type="number" id="setting-pass-score" min="0" max="100" value="80" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div class="pt-2 flex items-center gap-3">
+          <button type="button" onclick="saveAdminSettings()" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition cursor-pointer">
+            💾 儲存設定並套用
+          </button>
+          <span id="setting-saved-msg" class="hidden text-sm font-semibold text-emerald-600">✅ 設定已成功儲存！</span>
+        </div>
+      </div>
+
+      <!-- TAB 3: Question Bank Viewer -->
+      <div id="admin-tab-bank" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-700">選擇檢視卷別：</span>
+            <button type="button" onclick="renderAdminBank('A')" id="bank-btn-A" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 text-white cursor-pointer">A 卷</button>
+            <button type="button" onclick="renderAdminBank('B')" id="bank-btn-B" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 cursor-pointer">B 卷</button>
+            <button type="button" onclick="renderAdminBank('C')" id="bank-btn-C" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 cursor-pointer">C 卷</button>
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/1UkTrcyKsqhSY6Wr6LtBVCgkW7l1c8gbHaTCFqVmvFX0/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-semibold text-blue-700 hover:underline">
+            🔗 開啟 Google 試算表原始檔 ↗
+          </a>
+        </div>
+        <div id="admin-bank-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- STEP 1: Welcome & Exam Confirmation Screen (Shown after User Login) -->
+    <section id="screen-setup" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 max-w-3xl mx-auto">
+      <div class="border-b border-slate-100 pb-5 mb-6 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 mb-1">考生資料確認與測驗說明</h2>
+          <p class="text-sm text-slate-600">
+            本測驗共 <span class="font-semibold text-slate-800">10 題單選題</span>，每題 <span class="font-semibold text-slate-800">10 分</span>，滿分 <span class="font-semibold text-slate-800">100 分</span>；每人共有 <span class="font-semibold text-blue-700">2 次作答機會</span>，最終成績以兩次<span class="font-semibold text-blue-700">平均分數</span>計算。
+          </p>
+        </div>
+      </div>
+
+      <!-- Locked Candidate Info from Login -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div>
+          <span class="block text-xs font-semibold text-slate-500 mb-1">單位／科別</span>
+          <div id="readonly-unit" class="text-sm font-bold text-slate-900">-</div>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-slate-500 mb-1">考生姓名</span>
+          <div id="readonly-name" class="text-sm font-bold text-slate-900">-</div>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-slate-500 mb-1">身分證字號（登入帳號）</span>
+          <div id="readonly-empid" class="text-sm font-bold text-slate-900 font-mono">-</div>
+        </div>
+      </div>
+
+      <!-- Attempt History & Remaining Chances Box -->
+      <div id="candidate-attempt-box" class="mb-6 p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold text-blue-950" id="attempt-status-title">📝 作答次數狀態：第 1 次作答（剩餘 2 次機會）</span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-700 text-white" id="attempt-remaining-badge">剩餘 2 次</span>
+        </div>
+        <p class="text-xs sm:text-sm text-blue-800" id="attempt-history-detail">
+          尚未有作答紀錄。完成作答後系統將自動寄信通知承辦人。
+        </p>
+      </div>
+
+      <button type="button" id="btn-start-exam" onclick="startExam()" class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-base shadow-sm transition cursor-pointer">
+        開始第 1 次作答測驗
+      </button>
+    </section>
+
+    <!-- STEP 2: Active Exam Screen -->
+    <section id="screen-exam" class="hidden space-y-6">
+      <!-- Sticky Status Bar -->
+      <div class="sticky top-2 z-20 bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-3">
+          <span id="exam-badge" class="px-3.5 py-1.5 rounded-xl text-sm font-bold text-white bg-blue-800">A 卷</span>
+          <div class="text-xs sm:text-sm text-slate-600">
+            <span class="font-semibold text-slate-900" id="display-candidate-info">單位 / 姓名 (代號)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 ml-auto">
+          <div class="text-xs sm:text-sm font-medium text-slate-600">
+            作答進度：<span id="progress-count" class="font-bold text-blue-700">0</span> / 10 題
+          </div>
+          <div class="text-xs sm:text-sm font-mono bg-slate-100 px-3 py-1 rounded-lg text-slate-700" id="timer-display">
+            00:00
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Navigator Pills -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 no-print">
+        <div class="text-xs font-semibold text-slate-500 mb-2.5">快速題號跳轉（藍色代表已作答）：</div>
+        <div id="question-nav-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Questions List -->
+      <div id="questions-container" class="space-y-5"></div>
+
+      <!-- Submit Footer -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+        <div id="submit-warning" class="text-sm text-slate-600">
+          請確認所有題目皆已完成作答後再點選交卷。
+        </div>
+        <button type="button" onclick="handleSubmitExam()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm transition cursor-pointer">
+          確認交卷並計分
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Result & Detailed Explanation Screen -->
+    <section id="screen-result" class="hidden space-y-6">
+      <!-- Score Summary Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 print-shadow-none">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-100 pb-6">
+          <div>
+            <div class="inline-flex items-center gap-2 mb-2">
+              <span id="result-paper-badge" class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-blue-800">A 卷</span>
+              <span class="text-xs text-slate-500" id="result-timestamp">測驗完成時間：2026/12/07</span>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-900 mb-1">測驗成績單與試題解析</h2>
+            <p class="text-sm text-slate-600" id="result-candidate-detail">單位：－ ｜ 姓名：－ ｜ 員工代號：－</p>
+          </div>
+
+          <div class="flex items-center gap-5 bg-slate-50 px-6 py-4 rounded-2xl border border-slate-200">
+            <div>
+              <div class="text-xs font-semibold text-slate-500 mb-0.5">本次測驗得分</div>
+              <div class="text-3xl font-extrabold text-slate-800" id="result-score">100 分</div>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-xs font-semibold text-blue-600 mb-0.5">累計平均分數</div>
+              <div class="text-4xl font-extrabold text-emerald-600" id="result-avg-score">100 分</div>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div class="text-xs text-slate-600 space-y-1">
+              <div>作答進度：<span class="font-bold text-slate-900" id="result-attempt-info">第 1 / 2 次</span></div>
+              <div>答對題數：<span class="font-bold text-slate-900" id="result-correct-count">10</span> / 10 題</div>
+              <div>作答耗時：<span class="font-bold text-slate-900" id="result-duration">00:00</span></div>
+              <div id="result-status-tag" class="font-bold text-emerald-700">★ 測驗通過（達 80 分標準）</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Sheets Sync Status Banner -->
+        <div id="sheets-sync-status" class="mt-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 no-print">
+          <span id="sheets-sync-text">⏳ 正在將測驗成績傳送至 Google 試算表「結果明細」並寄信通知承辦人...</span>
+          <button type="button" id="btn-retry-sync" onclick="retrySendToGoogleSheets()" class="hidden px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold cursor-pointer shrink-0">
+            重新傳送
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-5 flex flex-wrap items-center justify-end gap-3 no-print">
+          <button type="button" id="btn-second-attempt" onclick="startSecondAttempt()" class="hidden px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold transition cursor-pointer">
+            🔄 進行第 2 次作答（以兩次平均計算）
+          </button>
+          <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition cursor-pointer">
+            🖨️ 列印成績單 / 存為 PDF
+          </button>
+          <button type="button" onclick="logoutCurrentUser()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition cursor-pointer">
+            完成並登出
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Question Review -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <span>📋 逐題作答檢視與法規解析</span>
+        </h3>
+        <div id="review-container" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- User Permission Add/Edit Modal -->
+  <div id="user-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="user-editor-title" class="text-lg font-bold text-slate-900">新增使用者權限</h3>
+        <button type="button" onclick="closeUserEditorModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3.5 mb-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">登入帳號（身分證字號）<span class="text-rose-500">*</span></label>
+          <input type="text" id="edit-user-account" placeholder="例：A123456789" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">登入密碼 <span class="text-rose-500">*</span></label>
+          <input type="text" id="edit-user-password" placeholder="請設定密碼" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">單位／科別 <span class="text-rose-500">*</span></label>
+            <input type="text" id="edit-user-unit" placeholder="例：企劃室" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">考生姓名 <span class="text-rose-500">*</span></label>
+            <input type="text" id="edit-user-name" placeholder="請輸入姓名" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">測驗卷別指派模式</label>
+          <select id="edit-user-paper" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="RANDOM">🎲 隨機抽卷（系統自動指派 A / B / C 卷）</option>
+            <option value="A">指定 A 卷</option>
+            <option value="B">指定 B 卷</option>
+            <option value="C">指定 C 卷</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">帳號測驗權限狀態</label>
+          <select id="edit-user-active" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="true">✅ 啟用（允許登入答題）</option>
+            <option value="false">⛔ 停用（禁止登入答題）</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="user-editor-error" class="hidden mb-4 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+        請完整填寫帳號、密碼、單位與姓名。
+      </div>
+
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeUserEditorModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">
+          取消
+        </button>
+        <button type="button" onclick="saveUserPermission()" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold cursor-pointer">
+          儲存使用者
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Modal Dialog (No alert/confirm) -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">提示訊息</h3>
+      <p id="modal-body" class="text-sm text-slate-600 leading-relaxed mb-6">內容</p>
+      <div class="flex justify-end gap-2.5" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center text-xs text-slate-400 py-5 border-t border-slate-200/70 no-print">
+    依據「健康台灣深耕計畫」第二階段（116－118年度）經費使用原則及衛福部補（捐）助科技發展計畫經費編列基準建置
+  </footer>
+
+  <script>
+    // 【重要設定】請將您部署 Google Apps Script 後取得的「網頁應用程式網址 (Web App URL)」貼在下方引號內
+    const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxV-h76z4ALLf0EVwxwPFAreT7verTIzR1QnEiq1MoRlTdV5Xns56A_Gx7mqDhBVtTt/exec";
+
+    // 【管理者帳密設定】可依單位需求自行修改
+    const ADMIN_CREDENTIALS = {
+      username: "admin",
+      password: "116118"
+    };
+
+    // 題庫資料：A、B、C 三卷平行同難度題組
+    const EXAM_BANK = {
+      A: {
+        code: "A 卷",
+        badgeClass: "bg-blue-800",
+        questions: [
+          {
+            q: "「健康台灣深耕計畫」第二階段（116－118年度）採「統塊式經費核給」方式，關於其核心精神與編列方式，下列何者正確？",
+            options: [
+              "(A) 採傳統細項控管，須逐一綁定二級與三級用途別的固定金額",
+              "(B) 提交計畫預算時僅列出大項目與預計比率，二級用途別可只列項目、不列明細金額，考核著重整體關鍵績效指標（KPI）",
+              "(C) 所有項目間的經費流用，皆須先報請衛生福利部核准後方可執行",
+              "(D) 受補助單位無須自訂經費使用原則或收支管理辦法，全數依衛福部統一範本辦理"
+            ],
+            answer: 1,
+            explanation: "第二階段由傳統細項控管轉為「統塊式經費核給」，提交預算時僅列大項目與預計比率（二級用途別可只列項目、不列明細金額），並重視整體關鍵績效指標（KPI）。"
+          },
+          {
+            q: "關於第二階段「資本門（設備費）」之編列標準與上限，下列敘述何者正確？",
+            options: [
+              "(A) 設備費須為單價 1 萬元以上且使用年限 2 年以上之軟硬體設備，編列原則以佔總經費 30% 為上限",
+              "(B) 設備費須為單價 5,000 元以上且使用年限 1 年以上，編列上限為總經費 20%",
+              "(C) 為提升行政效率，可於設備費編列辦公室用之複印機、碎紙機與電腦螢幕",
+              "(D) 資本門與經常門之間，可由執行機構首長核定後互相流用"
+            ],
+            answer: 0,
+            explanation: "設備費須為單價 1 萬元以上且使用年限 2 年以上之研究相關軟硬體設備，資本門原則以佔總經費 30% 為上限；普通事務設備（如複印機、碎紙機）不得編列，且經資門不得互流。"
+          },
+          {
+            q: "關於第二階段計畫中「專款專用項目（獎金、津貼、國外旅費）」之經費流用與調整權限，下列敘述何者正確？",
+            options: [
+              "(A) 專款專用項目之經費，可由執行機構首長核定後流出至一般業務費使用",
+              "(B) 專款專用項目下「細項間」之經費流用，得由受補助單位首長核定辦理；若要調整新增專款專用項目或調整已核定項目金額，則須事先函報衛福部核定",
+              "(C) 一般業務費若有結餘，可直接流入專款專用之「國外旅費」支用",
+              "(D) 專款專用項目無須單獨列管，與一般經常門業務費完全相同"
+            ],
+            answer: 1,
+            explanation: "專款專用項目（獎金、津貼、國外旅費）不得流入及流出；其項目下「細項間」之流用得由受補助單位首長核定，但調整新增項目或調整已核定金額須事先函報衛福部核定。"
+          },
+          {
+            q: "依據 116 年新修訂之「負面表列與限制性項目」，下列哪一項支出「可以」由本計畫經費核實報支？",
+            options: [
+              "(A) 以資本（融資）租賃方式分期買斷醫療儀器之每期租金",
+              "(B) 購置全單位共同使用的平板電腦（非供醫事人員單獨個別使用）",
+              "(C) 為計畫聯絡方便，購置公務用智慧型手機供專案經理使用",
+              "(D) 贈送外賓之紀念品及舉辦競賽頒發之獎牌、獎狀費用"
+            ],
+            answer: 1,
+            explanation: "負面表列第 16 點禁止任何用途之手機及「非全單位共同使用的平板電腦」，因此供全單位共同使用者得依規定評估報支；其餘選項均為負面表列禁止項目。"
+          },
+          {
+            q: "依據《預算法》第 62 條之 1 規定，若單位拍攝計畫宣導影片，下列哪一種播放用途的「拍攝與製作成本」得由本計畫經費報支？",
+            options: [
+              "(A) 上傳至醫院官方 Facebook 粉絲專頁及 YouTube 頻道進行網路推播",
+              "(B) 購買無線電視或有線電視廣告時段播放",
+              "(C) 刊登於平面報紙、雜誌或戶外實體宣導海報",
+              "(D) 純屬在機關大廳、實體臨櫃或內部電子看板等「內部場域」播放（未透過四大媒體向外託播）"
+            ],
+            answer: 3,
+            explanation: "預算法第 62-1 條限制於平面、廣播、網路（含社群媒體）及電視四大媒體推播之政策與業務宣導；若影片純屬在機關內部場域（大廳、臨櫃、內部看板）播放，則得報支拍攝製作費。"
+          },
+          {
+            q: "若執行單位因計畫需要，須使用「非由本計畫補助購置之設備」並報支其「維護費」，下列敘述何者正確？",
+            options: [
+              "(A) 非本計畫購置之設備一律絕對禁止報支維護費",
+              "(B) 須同時符合「實際支援醫療照護或研究且為執行本計畫必要之維護」及「成果確實計入本計畫且與其他政府部會計畫無關」兩項條件，並於請購單敘明特定文字",
+              "(C) 僅須單位內部簽准即可，即使衛福部查核認定不符規定，亦無須繳回補助經費",
+              "(D) 可直接用於支付醫院大廳一般空調及行政辦公區電梯之年度保養費"
+            ],
+            answer: 1,
+            explanation: "依負面表列第 3 點，非本計畫補助購置設備之維護費原則不得報支，惟同時符合兩項例外條件並於請購單敘明指定文字者不在此限。"
+          },
+          {
+            q: "【情境題】A 醫院（主提機構）與 B 醫院（合作機構）共同執行深耕計畫。今 B 醫院的一位「院內正式醫師」（未支領本計畫專兼任薪資）受邀到 A 醫院為本計畫訓練課程授課，請問 A 醫院應如何支給其「講座鐘點費」？",
+            options: [
+              "(A) 因分屬不同醫院，應依「外聘專家學者」標準支給鐘點費",
+              "(B) 因合作機構編制人員亦屬「受補助單位人員」，應依「內聘標準」支給講座鐘點費",
+              "(C) 合作機構人員完全不得支領任何講座鐘點費",
+              "(D) 應改以「臨時人員費用」按時計酬核銷"
+            ],
+            answer: 1,
+            explanation: "主提機構與合作機構共同組成執行團隊，合作機構編制人員視為「受補助單位人員」，受邀授課時應依「內聘標準」支給講座鐘點費（若已領本計畫專任研究薪資則不得再領）。"
+          },
+          {
+            q: "【情境題】主提機構的一位編制內行政人員（屬於受補助單位人員），利用假日支援深耕計畫舉辦之大型論壇現場工作，請問能否編列「臨時人員費用（工作費）」發給該員？",
+            options: [
+              "(A) 可以，按日或按時計酬核實發給",
+              "(B) 可以，只要當日工作滿 8 小時即可支領",
+              "(C) 不可以，依規定「受補助單位人員」（包含主提機構與合作機構所聘僱人員）不得支領臨時人員費用",
+              "(D) 可以，改以「審查費」或「諮詢費」名義發給"
+            ],
+            answer: 2,
+            explanation: "依編列基準及負面表列第 9 點，受補助單位人員（主提機構與合作機構所聘僱人員）不得支領出席費、稿費、審查費、工作費（臨時人員費用）、引言人費及諮詢費。"
+          },
+          {
+            q: "關於第二階段「獎金」與「津貼」之編列及發給規定，下列何者正確？",
+            options: [
+              "(A) 僅限執行範疇一項下「1-1」及「1-2」相關績效指標者得編列，且屬於專款專用項目",
+              "(B) 為求公平，獎金應採取「平均分配」方式發給全體參與人員",
+              "(C) 獎金與津貼之額度在執行期間可由單位首長自行決定流入其他業務費使用",
+              "(D) 各範疇（範疇一至範疇四）皆可自由編列人員績效獎金"
+            ],
+            answer: 0,
+            explanation: "獎金與津貼限執行範疇一項下「1-1」與「1-2」績效指標相關者得編列，屬專款專用項目；獎金發給應依常態分配原則分三級以上等第支給，不得平均分配。"
+          },
+          {
+            q: "關於第二階段計畫之「經費變更」與「結報」規定，下列何者正確？",
+            options: [
+              "(A) 計畫經費變更以每年 1 次為原則，應於當年度執行期限屆滿前 1 個月內函報衛福部申請",
+              "(B) 每年 12 月 15 日辦理結報時，當年度未支用數必須辦理預算保留，否則全數繳庫",
+              "(C) 年度經費執行率達 70% 以上即符合考評標準",
+              "(D) 原始支出憑證無論機構過去有無違失，均須全部寄送衛福部審核"
+            ],
+            answer: 0,
+            explanation: "計畫經費變更以每年 1 次為原則，應於當年度執行期限屆滿前 1 個月內函報衛福部；各年度未支用數無須辦理保留可跨年度支用；執行率考評門檻為 80% 以上。"
+          }
+        ]
+      },
+      B: {
+        code: "B 卷",
+        badgeClass: "bg-emerald-800",
+        questions: [
+          {
+            q: "「健康台灣深耕計畫」第二階段推動經費編列時，受補助單位應遵循三大核心編列原則，下列何者為正確組合？",
+            options: [
+              "(A) 合法性、必要性、合理性",
+              "(B) 營利性、保密性、固定性",
+              "(C) 細項性、齊一性、高標準性",
+              "(D) 競爭性、自償性、一次性"
+            ],
+            answer: 0,
+            explanation: "經費編列三大核心原則為：合法性（符合法規）、必要性（與計畫高度相關）、合理性（單價與數量合理）。"
+          },
+          {
+            q: "關於第二階段「國外旅費」之編列與變更規定，下列何者正確？",
+            options: [
+              "(A) 僅限「範疇二（規劃多元人才培訓）」得編列，且應以總經費 20% 為上限",
+              "(B) 凡有編列國外旅費者，皆可由執行單位首長自行核定臨時變更出國人員與國家",
+              "(C) 範疇一至範疇四皆可編列國外旅費，上限為總經費 30%",
+              "(D) 機票費之補助以商務艙最直接航程計支為原則"
+            ],
+            answer: 0,
+            explanation: "國外旅費僅限「範疇二（規劃多元人才培訓）」編列，上限為總經費 20%，機票以最直接航程經濟艙計支，核定後如有變更須報衛福部重新審查核定。"
+          },
+          {
+            q: "在計畫內容不變下，受補助單位辦理「內部經費流用」時，下列哪一項流用方式「違反」經費使用原則？",
+            options: [
+              "(A) 一般業務費項下，將印刷費結餘流用至材料費支應研究耗材",
+              "(B) 將資本門之「設備費」結餘款，流用至經常門之「業務費」或「人事費」",
+              "(C) 一般業務費項下，將國內旅費結餘流用至專家諮詢會議出席費",
+              "(D) 專款專用項目下之細項間經費流用，簽奉受補助單位首長核定後辦理"
+            ],
+            answer: 1,
+            explanation: "依經費使用原則第十一點，經常門與資本門之經費項目間「不得互相流用」，且人事費、管理費及不得支用項目不能流入。"
+          },
+          {
+            q: "依據「負面表列與限制性項目」，下列哪一項支出屬於「行政辦公事務用品或一般行政事務性設施」，不得由本計畫經費報支？",
+            options: [
+              "(A) 臨床試驗所需之實驗藥品與檢驗試劑",
+              "(B) 辦公室用之書櫃、咖啡機、印表機碳粉匣、修正帶及衛生紙",
+              "(C) 單價 3 萬元、使用年限 3 年之醫療照護專用監測儀器",
+              "(D) 實施本計畫所需之研究報告印刷裝訂費"
+            ],
+            answer: 1,
+            explanation: "負面表列第 4 點與第 15 點明確禁止一般行政事務性設施（如書櫃、咖啡機）及行政辦公事務用品（文具、紙張、碳粉匣、清潔茶水用品等）。"
+          },
+          {
+            q: "關於使用單位「自有場地、設備、資訊軟硬體或其他內部資源」之報支規範，下列敘述何者正確？",
+            options: [
+              "(A) 原則不得編列；若確為執行本計畫須租用或使用單位內部資源並以內部憑證報支者，應檢附「對外一致性公開之收費標準」等證明文件備查",
+              "(B) 只要經過單位內部會計室同意，即可自行訂定內部收費價格向計畫請款",
+              "(C) 在任何情況下皆完全禁止使用單位內部儀器設備並報支設備使用服務費",
+              "(D) 可將醫院既有病房大樓之建築工程折舊費用直接列報為場地租金"
+            ],
+            answer: 0,
+            explanation: "依負面表列第 8 點，原則不編列內部資源費用，但確為執行本計畫須租用或使用內部資源並以內部憑證報支者，應檢附「對外一致性公開之收費標準」等證明文件備查。"
+          },
+          {
+            q: "關於以「個人名義」參加國際組織或研究團體之會費報支規定，下列何者正確？",
+            options: [
+              "(A) 任何情況下皆絕對禁止報支個人名義入會費",
+              "(B) 原則不得報支；惟若能證明可增加對本單位實質效益，或可節省之註冊費等費用大於個人入會費者，始得支用",
+              "(C) 只要計畫主持人簽名同意，所有研究人員的個人學會年費皆可直接核銷",
+              "(D) 國內專科醫學會之個人常年會費亦可比照辦理直接報支"
+            ],
+            answer: 1,
+            explanation: "依負面表列第 19 點，以個人名義參加國際組織或研究團體之會費原則不得報支；惟若能證明增加對本單位實質效益，或可節省註冊費等費用大於個人入會費者，始得支用。"
+          },
+          {
+            q: "【情境題】合作機構的一位「院內專任護理師」已在本深耕計畫項下支領「專任研究助理薪資」，今受邀到主提機構擔任本計畫教育訓練課程講師，請問能否再支領「講座鐘點費」？",
+            options: [
+              "(A) 可以，依內聘標準支給鐘點費",
+              "(B) 可以，依外聘標準減半支給",
+              "(C) 不可以，凡計畫項下已列支主持費及研究費等酬勞者，不得再支領講座鐘點費",
+              "(D) 可以，只要從管理費項下支應即可"
+            ],
+            answer: 2,
+            explanation: "依編列基準及常見問題說明，計畫項下已列支主持費及研究費等薪資酬勞之專、兼任人員，不得再支領講座鐘點費。"
+          },
+          {
+            q: "【情境題】主提機構的「計畫主持人」親自出席本計畫召開之專家諮詢會議，能否支領「出席費」？若其於夜間加班趕寫計畫進度報告，能否支領「加班費」？",
+            options: [
+              "(A) 出席費與加班費皆可支領",
+              "(B) 出席費不可支領；加班費可從管理費支領",
+              "(C) 出席費可支領；加班費不可支領",
+              "(D) 兩者皆不可支領（計畫主持人屬計畫項下相關人員，不得支領出席費，且未支領計畫酬勞之主持人亦不得支領加班費）"
+            ],
+            answer: 3,
+            explanation: "計畫主持人同時屬於「受補助計畫項下相關人員」與「受補助單位人員」，依規定不得支領出席費；且管理費加班費僅限執行本計畫之研究人力及臨時人員支領，主持人不得支領。"
+          },
+          {
+            q: "關於「人事費用」之編列與流入限制，下列敘述何者正確？",
+            options: [
+              "(A) 除經衛福部同意、因政策調薪或依法令規定調增相關費用致不敷使用者外，經費不得流入人事費",
+              "(B) 計畫書內之「人力配置表」編列階段必須填寫所有預計聘僱人員之具體姓名，否則不予審查",
+              "(C) 兼任人員可於同一時段在兩個不同深耕計畫重複支領相同工作內容之計畫酬勞",
+              "(D) 受補助單位負擔之二代健保補充保險費，應編列於「人事費－保險」項下"
+            ],
+            answer: 0,
+            explanation: "人事費原則不得流入；人力配置表於編列階段得預估職稱人數編列、免填具體姓名；兼任人員不得同一時段重複支領；二代健保補充保費應編列於「管理費」。"
+          },
+          {
+            q: "關於第二階段計畫之「經費結報」與「考核標準」，下列何者正確？",
+            options: [
+              "(A) 每年 12 月 15 日前檢附收支明細表（1 式 2 份）辦理結報；年度經費執行率達 80% 以上作為考評項目之一",
+              "(B) 每年 12 月 31 日前辦理結報；年度經費執行率達 60% 以上即符合考評標準",
+              "(C) 各年度間之未支用數不得跨年度支用，每年底必須全數繳回國庫",
+              "(D) 計畫經費所產生之利息收入，無論金額大小皆須全數繳還衛福部，不得留存"
+            ],
+            answer: 0,
+            explanation: "受補助單位應於每年 12 月 15 日前檢附收支明細表（1 式 2 份）辦理結報，未支用數得跨年度繼續支用，年度執行率達 80% 以上為考評項目；利息金額 300 元以下得留存免解繳。"
+          }
+        ]
+      },
+      C: {
+        code: "C 卷",
+        badgeClass: "bg-purple-800",
+        questions: [
+          {
+            q: "關於受補助單位在「健康台灣深耕計畫」第二階段應建立之內部審核制度，下列敘述何者正確？",
+            options: [
+              "(A) 授權由受補助單位自行訂定「經費使用原則」及「收支管理辦法」，但內容不得違背衛福部公告之規範與負面表列",
+              "(B) 收支管理辦法中，出納（管錢）與會計（管帳）應由同一人兼任以節省人力",
+              "(C) 單位自訂的核銷標準若高於行政院支給要點，可直接依單位自訂高標準報支",
+              "(D) 計畫執行期間無須建立內部稽核或進度追蹤機制"
+            ],
+            answer: 0,
+            explanation: "第二階段授權受補助單位自行訂定經費使用原則與收支管理辦法，但不得牴觸衛福部規範與負面表列；內部控制應落實管錢（出納）與管帳（會計）職能分立。"
+          },
+          {
+            q: "關於「材料費」與「設備費」之區分標準，下列敘述何者正確？",
+            options: [
+              "(A) 單價 1 萬元以上且使用年限 2 年以上之研究用軟硬體設備，應編列於「設備費（資本門）」",
+              "(B) 單價 1 萬元以上之普通事務用碎紙機與電腦螢幕，可編列於「設備費」",
+              "(C) 使用年限未及 2 年或單價未達 1 萬元之一般辦公室原子筆、影印紙，可編列於「材料費」",
+              "(D) 電腦軟體程式設計費與網路伺服器架設費，應編列於「電腦處理費」"
+            ],
+            answer: 0,
+            explanation: "單價 1 萬元以上且使用年限 2 年以上之研究相關軟硬體應編列於「設備費」；一般辦公文具紙張屬負面表列不得報支；軟體程式設計與伺服器架設屬設備費，不得列於電腦處理費。"
+          },
+          {
+            q: "關於第二階段計畫經費之「流用限制」與「變更申請時程」，下列敘述何者正確？",
+            options: [
+              "(A) 業務費若有結餘，可由單位首長直接核定流入「管理費」使用",
+              "(B) 計畫經費變更以每年度 1 次為原則，且應於當年度執行期限屆滿前 1 個月內函報衛生福利部申請",
+              "(C) 計畫經費變更無次數限制，可於次年度辦理結報時一併補件報備",
+              "(D) 只要不超過計畫總經費，經常門與資本門之間可自由互流，無須報衛福部同意"
+            ],
+            answer: 1,
+            explanation: "計畫經費變更以每年度 1 次為原則，應於當年度執行期限屆滿前 1 個月內函報衛福部；管理費、人事費不能流入，經常門與資本門不得互相流用。"
+          },
+          {
+            q: "依據「負面表列與限制性項目」，下列哪一組項目「全部」屬於不得由本計畫經費報支之禁止項目？",
+            options: [
+              "(A) 專利技轉費、外賓參訪名勝古蹟出遊費用、招待應酬費用與罰款",
+              "(B) 人體試驗委員會（IRB）審查費、受試者保險費、專家諮詢會議出席費",
+              "(C) 計畫專用研究耗材費、研究報告印刷費、外聘講座交通費",
+              "(D) 專任研究助理之公提勞工退休金、年終獎金、雇主負擔勞健保費"
+            ],
+            answer: 0,
+            explanation: "負面表列第 12、14、18 點明確禁止招待應酬、罰款、外賓參訪名勝古蹟出遊及專利技轉費；其餘選項均為合法可編列項目。"
+          },
+          {
+            q: "依據 116 年新修訂之負面表列規定，下列哪一種「設備租賃」契約因實質上屬於分期付款買斷設備，被明確禁止列報「租金」或「設備費」？",
+            options: [
+              "(A) 租期屆滿後無條件將設備歸還出租公司，且不具備優惠購買權之一般營業租賃",
+              "(B) 為舉辦單次學術研討會，向外部廠商短期租借音響與投影設備",
+              "(C) 租期屆滿時資產所有權無條件移轉給承租人，或租賃期間達該資產法定耐用年數 75% 以上之「資本（融資）租賃」",
+              "(D) 因執行實地查核需要，依規定短期租用接駁人員與儀器之車輛租金"
+            ],
+            answer: 2,
+            explanation: "116 年新增負面表列第 22 點禁止「資本租賃」（含租期屆滿所有權移轉、優惠承購權、租期達法定耐用年數 75% 以上、各期租金現值達公允價值 90% 以上等條件），僅一般營業租賃得列報租金。"
+          },
+          {
+            q: "關於「建築工程與空間整修」之負面表列限制，下列哪一項支出「不得」由本計畫經費支應？",
+            options: [
+              "(A) 附屬機構、分部、分院及園區之土地取得及建築設施所需費用",
+              "(B) 建築物耐震補強工程、自償性建築設施、體育設施及餐廳",
+              "(C) 非醫療照護空間之環境控制系統、整修與美化環境",
+              "(D) 以上皆不得支應"
+            ],
+            answer: 3,
+            explanation: "負面表列第 5、7、13 點分別禁止上述三項土地取得、建築工程、耐震補強、自償性設施及非醫療照護空間整修支出。"
+          },
+          {
+            q: "【情境題】受補助單位同時執行「甲計畫」與「乙計畫」兩個深耕計畫。陳先生在「甲計畫」擔任支領酬勞之「兼任研究助理」，今「乙計畫」需要人員協助撰寫計畫「成果報告」並進行書面審查，請問陳先生能否向乙計畫支領「稿費」或「審查費」？",
+            options: [
+              "(A) 不可以，稿費與審查費明定「計畫項下或受補助單位相關人員」皆不得支領，且撰寫本計畫成果報告亦不得報支稿費",
+              "(B) 可以，只要在非甲計畫上班時間撰寫即可支領稿費",
+              "(C) 稿費不可支領，但審查費可以依字數核實支領",
+              "(D) 只要陳先生未在乙計畫支領兼任薪資，即可同時支領稿費與審查費"
+            ],
+            answer: 0,
+            explanation: "依編列基準，撰寫本計畫之成果報告不得報支稿費，且「計畫項下或受補助單位相關人員」皆不得支領稿費與審查費。"
+          },
+          {
+            q: "【情境題】依據《衛生福利部補（捐）助科技發展計畫經費編列基準及使用範圍》，關於各項業務費之編列上限，下列哪一項敘述「正確」？",
+            options: [
+              "(A) 計畫執行需要召開會議已逾用餐時間之餐費，每人次最高 150 元",
+              "(B) 雜支費最高以業務費（扣除國外旅費）之 10% 為上限，且不得超過 20 萬元",
+              "(C) 調查訪問費每份（含訪視費及禮品費）為 500 元至 1,000 元",
+              "(D) 購置與研究直接有關之專門參考圖書，每本單價上限為 2 萬元"
+            ],
+            answer: 0,
+            explanation: "會議餐費每人次最高 150 元；雜支費上限為業務費（扣除國外旅費）之 5% 且不超過 10 萬元；調查訪問費為每份 50～300 元；圖書費每本需低於 1 萬元。"
+          },
+          {
+            q: "關於「管理費」統籌運用之報支範圍，下列哪一項支出「可以」由管理費核銷？",
+            options: [
+              "(A) 本計畫專任研究人力及臨時人員為辦理本計畫延長工時之加班費（未重複支領）",
+              "(B) 額外聘僱協辦計畫人員之分攤薪資",
+              "(C) 兼任人員之每月固定工作酬金",
+              "(D) 計畫主持人之每月研究主持費"
+            ],
+            answer: 0,
+            explanation: "管理費統籌運用範圍包含水電瓦斯清潔電梯保養費、研究人力及臨時人員加班費、二代健保補充保費及未休假獎金；其餘臨時工資、兼任人員或分攤協辦薪資均不得以管理費核銷。"
+          },
+          {
+            q: "受補助單位若發生經費動支不符規定、虛報或浮報，或未妥善保管支出憑證致有毀損滅失等情事，衛生福利部得依情節輕重對該單位採取何種處分？",
+            options: [
+              "(A) 剔除並追繳不符規定款項，且得酌減後續補助款或停止補（捐）助 1 年至 5 年",
+              "(B) 僅予以口頭勸導，不影響次年度補助款額度",
+              "(C) 允許單位以其他年度之結餘款直接抵銷虛報金額，免予繳還",
+              "(D) 僅要求更換計畫助理，不得追究機構責任或停止補助"
+            ],
+            answer: 0,
+            explanation: "依經費使用原則第十一及十二點，經費動支違規、虛報浮報或未妥善保管憑證致毀損滅失者，除剔除追繳外，衛福部得視情節輕重酌減後續補助款或停止補（捐）助 1 年至 5 年。"
+          }
+        ]
+      }
+    };
+
+    // State Variables
+    let selectedPaperOption = "RANDOM";
+    let activePaperKey = "A";
+    let candidateInfo = { unit: "", name: "", empId: "" };
+    let userAnswers = new Array(10).fill(null);
+    let timerInterval = null;
+    let secondsElapsed = 0;
+    let lastSubmittedPayload = null;
+
+    // Admin State & Settings
+    let loginRole = "user"; // "user" | "admin"
+    let currentLoggedInUser = null;
+    let isAdminLoggedIn = sessionStorage.getItem("ht_admin_auth") === "true";
+    let editingUserIndex = null;
+    let adminRecordsCache = [];
+    let examPolicy = {
+      passScore: Number(localStorage.getItem("ht_pass_score")) || 80
+    };
+
+    // 預設使用者權限清單（可由管理者新增/修改/刪除，並同步至 Google Sheets「使用者權限」分頁）
+    const DEFAULT_USERS = [
+      { account: "A123456789", password: "123", unit: "企劃室", name: "王小明", assignedPaper: "RANDOM", active: true },
+      { account: "B223456789", password: "123", unit: "護理部", name: "陳美玲", assignedPaper: "A", active: true },
+      { account: "C123456789", password: "123", unit: "醫事室", name: "林志豪", assignedPaper: "B", active: true }
+    ];
+
+    let authorizedUsers = JSON.parse(localStorage.getItem("ht_authorized_users") || "null") || DEFAULT_USERS;
+    let userAttemptHistoryMap = JSON.parse(localStorage.getItem("ht_user_attempts") || "{}");
+
+    function persistUsersLocally() {
+      localStorage.setItem("ht_authorized_users", JSON.stringify(authorizedUsers));
+    }
+
+    function persistAttemptsLocally() {
+      localStorage.setItem("ht_user_attempts", JSON.stringify(userAttemptHistoryMap));
+    }
+
+    function getUserScores(accountId) {
+      const key = String(accountId || "").trim().toUpperCase();
+      return Array.isArray(userAttemptHistoryMap[key]) ? userAttemptHistoryMap[key] : [];
+    }
+
+    // 初始化套用狀態
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("setting-pass-score").value = examPolicy.passScore;
+      document.getElementById("stat-pass-label").textContent = examPolicy.passScore;
+      syncUsersFromSheets(true);
+
+      if (isAdminLoggedIn) {
+        enterAdminDashboard();
+      } else {
+        showPortalLoginScreen();
+      }
+    });
+
+    // ==================== 統一入口登入與權限控制 ====================
+    function toggleLoginPasswordVisibility() {
+      const pwdInput = document.getElementById("login-password");
+      const eyeOpen = document.getElementById("icon-eye-open");
+      const eyeClosed = document.getElementById("icon-eye-closed");
+
+      if (pwdInput.type === "password") {
+        pwdInput.type = "text";
+        eyeOpen.classList.add("hidden");
+        eyeClosed.classList.remove("hidden");
+      } else {
+        pwdInput.type = "password";
+        eyeOpen.classList.remove("hidden");
+        eyeClosed.classList.add("hidden");
+      }
+    }
+
+    function switchLoginRole(role) {
+      loginRole = role;
+      const btnUser = document.getElementById("login-role-user");
+      const btnAdmin = document.getElementById("login-role-admin");
+      const lblAccount = document.getElementById("login-account-label");
+      const inputAcc = document.getElementById("login-account");
+      document.getElementById("login-error-box").classList.add("hidden");
+
+      if (role === "user") {
+        btnUser.className = "py-2 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-xs transition cursor-pointer";
+        btnAdmin.className = "py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        lblAccount.textContent = "考生帳號（身分證字號）";
+        inputAcc.placeholder = "請輸入身分證字號（不分大小寫）";
+      } else {
+        btnAdmin.className = "py-2 rounded-lg text-sm font-bold bg-white text-amber-700 shadow-xs transition cursor-pointer";
+        btnUser.className = "py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        lblAccount.textContent = "管理者帳號";
+        inputAcc.placeholder = "請輸入管理者帳號";
+      }
+    }
+
+    function handlePortalLogin() {
+      const acc = document.getElementById("login-account").value.trim();
+      const pwd = document.getElementById("login-password").value.trim();
+      const errBox = document.getElementById("login-error-box");
+
+      if (loginRole === "admin") {
+        if (acc.toLowerCase() === ADMIN_CREDENTIALS.username.toLowerCase() && pwd === ADMIN_CREDENTIALS.password) {
+          isAdminLoggedIn = true;
+          currentLoggedInUser = null;
+          sessionStorage.setItem("ht_admin_auth", "true");
+          errBox.classList.add("hidden");
+          enterAdminDashboard();
+        } else {
+          errBox.textContent = "❌ 管理者帳號或密碼錯誤，請重新確認。";
+          errBox.classList.remove("hidden");
+        }
+        return;
+      }
+
+      // 考生身分驗證（帳號不分英文字母大小寫）
+      const matchedUser = authorizedUsers.find(
+        u => String(u.account).trim().toLowerCase() === acc.toLowerCase() && String(u.password) === pwd
+      );
+
+      if (!matchedUser) {
+        errBox.textContent = "❌ 考生帳號或密碼錯誤，請聯繫教育訓練管理員確認權限。";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!matchedUser.active) {
+        errBox.textContent = "⛔ 您的帳號測驗權限目前已停用，請聯繫管理員開通。";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      currentLoggedInUser = matchedUser;
+      enterCandidateSetup(matchedUser);
+    }
+
+    function showPortalLoginScreen() {
+      stopTimer();
+      ["screen-admin", "screen-setup", "screen-exam", "screen-result"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById("screen-login").classList.remove("hidden");
+      document.getElementById("header-user-badge").classList.add("hidden");
+      document.getElementById("btn-logout-user").classList.add("hidden");
+      document.getElementById("login-password").value = "";
+    }
+
+    function logoutCurrentUser() {
+      stopTimer();
+      isAdminLoggedIn = false;
+      currentLoggedInUser = null;
+      sessionStorage.removeItem("ht_admin_auth");
+      showPortalLoginScreen();
+    }
+
+    function enterCandidateSetup(user) {
+      document.getElementById("screen-login").classList.add("hidden");
+      document.getElementById("screen-admin").classList.add("hidden");
+      document.getElementById("screen-exam").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-setup").classList.remove("hidden");
+
+      const badge = document.getElementById("header-user-badge");
+      badge.textContent = `👤 ${user.unit}｜${user.name}（${user.account}）`;
+      badge.classList.remove("hidden");
+      document.getElementById("btn-logout-user").classList.remove("hidden");
+
+      document.getElementById("readonly-unit").textContent = user.unit;
+      document.getElementById("readonly-name").textContent = user.name;
+      document.getElementById("readonly-empid").textContent = user.account;
+
+      selectedPaperOption = user.assignedPaper || "RANDOM";
+      refreshCandidateAttemptUI(user.account);
+    }
+
+    function refreshCandidateAttemptUI(accountId) {
+      const scores = getUserScores(accountId);
+      const count = scores.length;
+      const titleEl = document.getElementById("attempt-status-title");
+      const badgeEl = document.getElementById("attempt-remaining-badge");
+      const detailEl = document.getElementById("attempt-history-detail");
+      const startBtn = document.getElementById("btn-start-exam");
+      const boxEl = document.getElementById("candidate-attempt-box");
+
+      if (count === 0) {
+        boxEl.className = "mb-6 p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-2";
+        titleEl.textContent = "📝 作答次數狀態：尚未作答（共有 2 次作答機會）";
+        badgeEl.textContent = "剩餘 2 次";
+        badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-blue-700 text-white";
+        detailEl.textContent = "兩次作答完成後將以平均分數作為最終成績；每次交卷後系統均會自動寄信通知承辦人。";
+        startBtn.disabled = false;
+        startBtn.textContent = "開始第 1 次作答測驗";
+        startBtn.className = "w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-base shadow-sm transition cursor-pointer";
+      } else if (count === 1) {
+        boxEl.className = "mb-6 p-4 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2";
+        titleEl.textContent = `📝 作答次數狀態：已完成第 1 次作答（第 1 次得分：${scores[0]} 分）`;
+        badgeEl.textContent = "剩餘 1 次";
+        badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white";
+        detailEl.textContent = `您還有最後 1 次作答機會！進行第 2 次測驗後，最終成績將以「第 1 次 (${scores[0]} 分) ＋ 第 2 次得分」之平均計算。`;
+        startBtn.disabled = false;
+        startBtn.textContent = "開始第 2 次作答測驗";
+        startBtn.className = "w-full py-3.5 px-6 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-base shadow-sm transition cursor-pointer";
+      } else {
+        const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+        boxEl.className = "mb-6 p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 space-y-2";
+        titleEl.textContent = `✅ 您已完成全部 2 次作答（最終平均分數：${avg} 分）`;
+        badgeEl.textContent = "已完成 2/2 次";
+        badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white";
+        detailEl.textContent = `第 1 次得分：${scores[0]} 分 ｜ 第 2 次得分：${scores[1]} 分 ｜ 最終平均分數：${avg} 分（已達作答次數上限）。`;
+        startBtn.disabled = true;
+        startBtn.textContent = "已完成 2 次作答（無法再次作答）";
+        startBtn.className = "w-full py-3.5 px-6 rounded-xl bg-slate-300 text-slate-500 font-bold text-base cursor-not-allowed";
+      }
+    }
+
+    function startSecondAttempt() {
+      if (!currentLoggedInUser) return;
+      const scores = getUserScores(currentLoggedInUser.account);
+      if (scores.length >= 2) {
+        showModal("已達作答次數上限", "每位考生最多僅有 2 次作答機會，您已完成全部作答。", [
+          { text: "確定", className: "px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold cursor-pointer" }
+        ]);
+        return;
+      }
+      startExam();
+    }
+
+    function enterAdminDashboard() {
+      stopTimer();
+      document.getElementById("screen-login").classList.add("hidden");
+      document.getElementById("screen-setup").classList.add("hidden");
+      document.getElementById("screen-exam").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-admin").classList.remove("hidden");
+
+      const badge = document.getElementById("header-user-badge");
+      badge.textContent = "🛡️ 系統管理員";
+      badge.classList.remove("hidden");
+      document.getElementById("btn-logout-user").classList.remove("hidden");
+
+      switchAdminTab("users");
+      renderUsersTable();
+      fetchRecordsFromSheets();
+      renderAdminBank("A");
+    }
+
+    function switchAdminTab(tabName) {
+      ["users", "records", "settings", "bank"].forEach(t => {
+        const panel = document.getElementById(`admin-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove("hidden");
+          btn.className = "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-blue-700 text-white transition cursor-pointer";
+        } else {
+          panel.classList.add("hidden");
+          btn.className = "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer";
+        }
+      });
+    }
+
+    // ==================== 管理者：使用者權限與測驗卷別 CRUD ====================
+    function getPaperBadgeHTML(mode) {
+      if (mode === "A") return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800">指定 A 卷</span>`;
+      if (mode === "B") return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">指定 B 卷</span>`;
+      if (mode === "C") return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800">指定 C 卷</span>`;
+      return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800">🎲 隨機抽卷</span>`;
+    }
+
+    function renderUsersTable() {
+      const keyword = document.getElementById("user-search-input").value.trim().toLowerCase();
+      const paperFilter = document.getElementById("user-paper-filter").value;
+      const tbody = document.getElementById("admin-users-tbody");
+
+      const listWithIndex = authorizedUsers
+        .map((u, idx) => ({ ...u, _idx: idx }))
+        .filter(u => {
+          const matchPaper = paperFilter === "ALL" || u.assignedPaper === paperFilter;
+          const matchText =
+            !keyword ||
+            String(u.account).toLowerCase().includes(keyword) ||
+            String(u.name).toLowerCase().includes(keyword) ||
+            String(u.unit).toLowerCase().includes(keyword);
+          return matchPaper && matchText;
+        });
+
+      if (listWithIndex.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">尚無符合條件的使用者資料，請點選右上角「新增使用者」。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = listWithIndex
+        .map(u => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 font-mono font-bold text-slate-900">${u.account}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-600">${u.password}</td>
+            <td class="py-3 px-4 text-slate-800">${u.unit}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900">${u.name}</td>
+            <td class="py-3 px-4 text-center">
+              <select onchange="quickChangeUserPaper(${u._idx}, this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-white cursor-pointer">
+                <option value="RANDOM" ${u.assignedPaper === "RANDOM" ? "selected" : ""}>🎲 隨機抽卷</option>
+                <option value="A" ${u.assignedPaper === "A" ? "selected" : ""}>📄 指定 A 卷</option>
+                <option value="B" ${u.assignedPaper === "B" ? "selected" : ""}>📄 指定 B 卷</option>
+                <option value="C" ${u.assignedPaper === "C" ? "selected" : ""}>📄 指定 C 卷</option>
+              </select>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <button type="button" onclick="toggleUserActive(${u._idx})" class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer ${
+                u.active ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-rose-100 text-rose-800 hover:bg-rose-200"
+              }">
+                ${u.active ? "✅ 啟用中" : "⛔ 已停用"}
+              </button>
+            </td>
+            <td class="py-3 px-4 text-center space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick="openUserEditorModal(${u._idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold cursor-pointer">
+                ✏️ 編輯
+              </button>
+              <button type="button" onclick="deleteUserPermission(${u._idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">
+                🗑️ 刪除
+              </button>
+            </td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function quickChangeUserPaper(index, newPaper) {
+      authorizedUsers[index].assignedPaper = newPaper;
+      persistUsersLocally();
+      const status = document.getElementById("user-sync-status");
+      status.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium";
+      status.textContent = `⚠️ 已修改「${authorizedUsers[index].name}」的測驗卷別為【${newPaper === "RANDOM" ? "隨機抽卷" : newPaper + " 卷"}】，請記得點擊「☁️ 同步儲存至試算表」以供其他裝置登入使用。`;
+    }
+
+    function toggleUserActive(index) {
+      authorizedUsers[index].active = !authorizedUsers[index].active;
+      persistUsersLocally();
+      renderUsersTable();
+    }
+
+    function openUserEditorModal(index) {
+      editingUserIndex = index;
+      const err = document.getElementById("user-editor-error");
+      err.classList.add("hidden");
+
+      if (index === null) {
+        document.getElementById("user-editor-title").textContent = "➕ 新增使用者權限";
+        document.getElementById("edit-user-account").value = "";
+        document.getElementById("edit-user-account").disabled = false;
+        document.getElementById("edit-user-password").value = "123";
+        document.getElementById("edit-user-unit").value = "";
+        document.getElementById("edit-user-name").value = "";
+        document.getElementById("edit-user-paper").value = "RANDOM";
+        document.getElementById("edit-user-active").value = "true";
+      } else {
+        const u = authorizedUsers[index];
+        document.getElementById("user-editor-title").textContent = "✏️ 修改使用者權限與試卷";
+        document.getElementById("edit-user-account").value = u.account;
+        document.getElementById("edit-user-account").disabled = true;
+        document.getElementById("edit-user-password").value = u.password;
+        document.getElementById("edit-user-unit").value = u.unit;
+        document.getElementById("edit-user-name").value = u.name;
+        document.getElementById("edit-user-paper").value = u.assignedPaper || "RANDOM";
+        document.getElementById("edit-user-active").value = String(Boolean(u.active));
+      }
+
+      const modal = document.getElementById("user-editor-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeUserEditorModal() {
+      const modal = document.getElementById("user-editor-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveUserPermission() {
+      const account = document.getElementById("edit-user-account").value.trim();
+      const password = document.getElementById("edit-user-password").value.trim();
+      const unit = document.getElementById("edit-user-unit").value.trim();
+      const name = document.getElementById("edit-user-name").value.trim();
+      const assignedPaper = document.getElementById("edit-user-paper").value;
+      const active = document.getElementById("edit-user-active").value === "true";
+      const err = document.getElementById("user-editor-error");
+
+      if (!account || !password || !unit || !name) {
+        err.textContent = "⚠️ 請完整填寫帳號、密碼、單位與姓名。";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      if (editingUserIndex === null) {
+        const duplicate = authorizedUsers.some(u => String(u.account).toLowerCase() === account.toLowerCase());
+        if (duplicate) {
+          err.textContent = "⚠️ 此登入帳號（員工代號）已存在，請勿重複新增。";
+          err.classList.remove("hidden");
+          return;
+        }
+        authorizedUsers.push({ account, password, unit, name, assignedPaper, active });
+      } else {
+        authorizedUsers[editingUserIndex] = { account, password, unit, name, assignedPaper, active };
+      }
+
+      persistUsersLocally();
+      closeUserEditorModal();
+      renderUsersTable();
+    }
+
+    function deleteUserPermission(index) {
+      const target = authorizedUsers[index];
+      showModal(
+        "確認刪除使用者",
+        `確定要刪除「${target.unit} - ${target.name}（${target.account}）」的測驗權限嗎？`,
+        [
+          { text: "取消", className: "px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer" },
+          {
+            text: "確認刪除",
+            className: "px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold cursor-pointer",
+            onClick: () => {
+              authorizedUsers.splice(index, 1);
+              persistUsersLocally();
+              renderUsersTable();
+            }
+          }
+        ]
+      );
+    }
+
+    async function saveUsersToSheets() {
+      const status = document.getElementById("user-sync-status");
+      status.className = "p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium";
+      status.textContent = "⏳ 正在將最新使用者權限與指派卷別寫入 Google 試算表「使用者權限」分頁...";
+
+      try {
+        await fetch(GOOGLE_APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveUsers",
+            adminKey: ADMIN_CREDENTIALS.password,
+            users: authorizedUsers
+          })
+        });
+        status.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium";
+        status.textContent = "✅ 已成功將使用者權限名單同步儲存至 Google 試算表「使用者權限」分頁！";
+      } catch (e) {
+        status.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium";
+        status.textContent = "❌ 雲端同步失敗，目前變更已儲存於本機瀏覽器。";
+      }
+    }
+
+    async function syncUsersFromSheets(silent = false) {
+      const status = document.getElementById("user-sync-status");
+      if (!silent && status) {
+        status.className = "p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium";
+        status.textContent = "⏳ 正在從 Google 試算表讀取最新使用者權限名單...";
+      }
+      try {
+        const res = await fetch(`${GOOGLE_APPS_SCRIPT_URL}?action=getUsers`);
+        const json = await res.json();
+        if (json.status === "success" && Array.isArray(json.users) && json.users.length > 0) {
+          authorizedUsers = json.users;
+          persistUsersLocally();
+          if (document.getElementById("admin-users-tbody")) renderUsersTable();
+          if (!silent && status) {
+            status.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium";
+            status.textContent = `✅ 已從雲端載入 ${authorizedUsers.length} 筆使用者權限設定。`;
+          }
+        }
+      } catch (err) {
+        if (!silent && status) {
+          status.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium";
+          status.textContent = "⚠️ 尚未在試算表建立「使用者權限」分頁或尚未更新 Code.gs，目前使用本機帳號清單。";
+        }
+      }
+    }
+
+    function saveAdminSettings() {
+      examPolicy.passScore = Math.max(0, Math.min(100, Number(document.getElementById("setting-pass-score").value) || 80));
+      localStorage.setItem("ht_pass_score", String(examPolicy.passScore));
+      document.getElementById("stat-pass-label").textContent = examPolicy.passScore;
+
+      const msg = document.getElementById("setting-saved-msg");
+      msg.classList.remove("hidden");
+      setTimeout(() => msg.classList.add("hidden"), 3000);
+    }
+
+    // 從 Google Sheets 同步成績明細（需搭配新版 Code.gs）
+    async function fetchRecordsFromSheets() {
+      const statusEl = document.getElementById("admin-fetch-status");
+      statusEl.className = "p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium";
+      statusEl.textContent = "⏳ 正在從 Google 試算表「結果明細」讀取最新成績資料...";
+
+      try {
+        const url = `${GOOGLE_APPS_SCRIPT_URL}?action=getRecords&adminKey=${encodeURIComponent(ADMIN_CREDENTIALS.password)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+
+        if (json.status === "success" && Array.isArray(json.records)) {
+          adminRecordsCache = json.records;
+          statusEl.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium";
+          statusEl.textContent = `✅ 已成功同步 Google 試算表「結果明細」，共載入 ${adminRecordsCache.length} 筆測驗紀錄。`;
+          renderAdminRecordsTable();
+        } else {
+          throw new Error(json.message || "回傳格式異常");
+        }
+      } catch (err) {
+        statusEl.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium";
+        statusEl.textContent = "⚠️ 無法直接讀取試算表明細（請確認您已在 Apps Script 更新新版 Code.gs 並建立「新版本」部署）。您仍可點選「題庫檢視」右上角連結直接開啟 Google 試算表查看。";
+      }
+    }
+
+    function renderAdminRecordsTable() {
+      const keyword = document.getElementById("admin-search-input").value.trim().toLowerCase();
+      const paperFilter = document.getElementById("admin-paper-filter").value;
+      const tbody = document.getElementById("admin-records-tbody");
+      const passThreshold = examPolicy.passScore;
+
+      const filtered = adminRecordsCache.filter(row => {
+        const matchPaper = paperFilter === "ALL" || row.paperCode === paperFilter;
+        const matchText =
+          !keyword ||
+          String(row.unit).toLowerCase().includes(keyword) ||
+          String(row.name).toLowerCase().includes(keyword) ||
+          String(row.empId).toLowerCase().includes(keyword);
+        return matchPaper && matchText;
+      });
+
+      // 更新統計 KPI
+      const total = filtered.length;
+      const avg = total > 0 ? (filtered.reduce((acc, r) => acc + Number(r.score || 0), 0) / total).toFixed(1) : "0.0";
+      const passed = filtered.filter(r => Number(r.score || 0) >= passThreshold).length;
+      const failed = total - passed;
+      const passRate = total > 0 ? `${Math.round((passed / total) * 100)}%` : "0%";
+
+      document.getElementById("stat-total-count").textContent = `${total} 人`;
+      document.getElementById("stat-avg-score").textContent = `${avg} 分`;
+      document.getElementById("stat-pass-rate").textContent = passRate;
+      document.getElementById("stat-fail-count").textContent = `${failed} 人`;
+
+      if (total === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-sm">查無符合條件的測驗紀錄。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .slice()
+        .reverse()
+        .map(r => {
+          const effectiveScore = r.avgScore > 0 ? r.avgScore : r.score;
+          const isPass = Number(effectiveScore) >= passThreshold;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${r.timestamp || "-"}</td>
+              <td class="py-3 px-4 font-medium text-slate-800">${r.unit || "-"}</td>
+              <td class="py-3 px-4 font-bold text-slate-900">${r.name || "-"}</td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-600">${r.empId || "-"}</td>
+              <td class="py-3 px-4 text-center text-xs font-semibold text-slate-700">${r.attemptLabel || "-"}</td>
+              <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold">${r.paperCode || "-"}</span></td>
+              <td class="py-3 px-4 text-center font-semibold text-slate-700">${r.score} 分</td>
+              <td class="py-3 px-4 text-center">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isPass ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+                  ${effectiveScore} 分
+                </span>
+              </td>
+              <td class="py-3 px-4 text-center text-slate-700">${r.correctCount} / 10</td>
+              <td class="py-3 px-4 text-center font-mono text-xs text-slate-500">${r.duration || "-"}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function exportAdminRecordsCSV() {
+      if (adminRecordsCache.length === 0) {
+        showModal("無資料可匯出", "目前尚未載入任何測驗紀錄，請先同步試算表後再匯出 CSV。", [
+          { text: "確定", className: "px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold cursor-pointer" }
+        ]);
+        return;
+      }
+      const headers = ["交卷時間", "單位／科別", "考生姓名", "身分證字號", "作答次數", "測驗卷別", "本次得分", "平均分數", "答對題數", "作答耗時"];
+      const rows = adminRecordsCache.map(r => [
+        r.timestamp, r.unit, r.name, `="${r.empId}"`, r.attemptLabel, r.paperCode, r.score, r.avgScore || r.score, r.correctCount, r.duration
+      ]);
+      const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `健康台灣深耕計畫_測驗成績明細_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAdminBank(paperKey) {
+      ["A", "B", "C"].forEach(k => {
+        const b = document.getElementById(`bank-btn-${k}`);
+        b.className = k === paperKey
+          ? "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-800 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+      });
+
+      const list = document.getElementById("admin-bank-list");
+      const paper = EXAM_BANK[paperKey];
+      list.innerHTML = paper.questions.map((item, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="font-bold text-slate-900 mb-3">${idx + 1}. ${item.q}</div>
+          <div class="space-y-1.5 mb-3">
+            ${item.options.map((opt, oIdx) => `
+              <div class="px-3 py-2 rounded-xl text-sm ${oIdx === item.answer ? "bg-emerald-50 border border-emerald-400 text-emerald-950 font-bold" : "bg-slate-50 text-slate-600"}">
+                ${opt} ${oIdx === item.answer ? "✅（標準答案）" : ""}
+              </div>
+            `).join("")}
+          </div>
+          <div class="text-xs sm:text-sm text-blue-900 bg-blue-50/70 border border-blue-100 rounded-xl p-3">
+            <span class="font-bold">💡 解析：</span>${item.explanation}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Select Paper Button Handler
+    function selectPaper(paper) {
+      selectedPaperOption = paper;
+      document.querySelectorAll(".paper-btn").forEach(btn => {
+        if (btn.dataset.paper === paper) {
+          btn.classList.add("border-2", "border-blue-600", "bg-blue-50", "text-blue-900");
+          btn.classList.remove("border", "border-slate-200", "bg-white", "text-slate-700");
+        } else {
+          btn.classList.remove("border-2", "border-blue-600", "bg-blue-50", "text-blue-900");
+          btn.classList.add("border", "border-slate-200", "bg-white", "text-slate-700");
+        }
+      });
+    }
+
+    // Start Exam
+    function startExam() {
+      if (!currentLoggedInUser) {
+        showPortalLoginScreen();
+        return;
+      }
+
+      const existingScores = getUserScores(currentLoggedInUser.account);
+      if (existingScores.length >= 2) {
+        showModal("已達作答次數上限", "您已完成 2 次作答，無法再次進入測驗。", [
+          { text: "確定", className: "px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-semibold cursor-pointer" }
+        ]);
+        return;
+      }
+
+      candidateInfo = {
+        unit: currentLoggedInUser.unit,
+        name: currentLoggedInUser.name,
+        empId: String(currentLoggedInUser.account).toUpperCase()
+      };
+
+      const assigned = currentLoggedInUser.assignedPaper || "RANDOM";
+      if (assigned === "RANDOM") {
+        const keys = ["A", "B", "C"];
+        activePaperKey = keys[Math.floor(Math.random() * keys.length)];
+      } else {
+        activePaperKey = assigned;
+      }
+
+      userAnswers = new Array(10).fill(null);
+      secondsElapsed = 0;
+
+      // Update Header Info
+      const paperData = EXAM_BANK[activePaperKey];
+      const badge = document.getElementById("exam-badge");
+      badge.textContent = paperData.code;
+      badge.className = `px-3.5 py-1.5 rounded-xl text-sm font-bold text-white ${paperData.badgeClass}`;
+
+      document.getElementById("display-candidate-info").textContent =
+        `${candidateInfo.unit} ｜ ${candidateInfo.name}（${candidateInfo.empId}）`;
+
+      renderQuestions();
+      updateProgress();
+
+      // Switch Screen
+      document.getElementById("screen-setup").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-exam").classList.remove("hidden");
+
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Render Questions & Nav Pills
+    function renderQuestions() {
+      const paperData = EXAM_BANK[activePaperKey];
+      const container = document.getElementById("questions-container");
+      const navContainer = document.getElementById("question-nav-pills");
+
+      container.innerHTML = "";
+      navContainer.innerHTML = "";
+
+      paperData.questions.forEach((item, qIdx) => {
+        // Nav Pill
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.id = `nav-pill-${qIdx}`;
+        pill.textContent = qIdx + 1;
+        pill.className = "w-8 h-8 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+        pill.onclick = () => {
+          document.getElementById(`q-card-${qIdx}`).scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+        navContainer.appendChild(pill);
+
+        // Question Card
+        const card = document.createElement("div");
+        card.id = `q-card-${qIdx}`;
+        card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition";
+
+        const qTitle = document.createElement("div");
+        qTitle.className = "flex items-start gap-3 mb-4";
+        qTitle.innerHTML = `
+          <span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-bold text-sm mt-0.5">${qIdx + 1}</span>
+          <h3 class="text-base font-bold text-slate-900 leading-relaxed">${item.q}</h3>
+        `;
+        card.appendChild(qTitle);
+
+        const optsWrapper = document.createElement("div");
+        optsWrapper.className = "space-y-2.5 pl-0 sm:pl-10";
+
+        item.options.forEach((optText, oIdx) => {
+          const label = document.createElement("label");
+          label.id = `opt-label-${qIdx}-${oIdx}`;
+          label.className = "flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition select-none";
+          label.innerHTML = `
+            <input type="radio" name="question_${qIdx}" value="${oIdx}" class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" onchange="selectOption(${qIdx}, ${oIdx})" />
+            <span class="text-sm text-slate-700 leading-relaxed">${optText}</span>
+          `;
+          optsWrapper.appendChild(label);
+        });
+
+        card.appendChild(optsWrapper);
+        container.appendChild(card);
+      });
+    }
+
+    // Handle Option Selection
+    function selectOption(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+
+      // Update option styling
+      for (let i = 0; i < 4; i++) {
+        const lbl = document.getElementById(`opt-label-${qIdx}-${i}`);
+        if (i === oIdx) {
+          lbl.classList.add("border-blue-600", "bg-blue-50/80", "ring-1", "ring-blue-600");
+          lbl.classList.remove("border-slate-200");
+        } else {
+          lbl.classList.remove("border-blue-600", "bg-blue-50/80", "ring-1", "ring-blue-600");
+          lbl.classList.add("border-slate-200");
+        }
+      }
+
+      // Update nav pill
+      const pill = document.getElementById(`nav-pill-${qIdx}`);
+      pill.classList.remove("bg-white", "text-slate-600", "border-slate-300", "border-rose-500", "bg-rose-50");
+      pill.classList.add("bg-blue-600", "text-white", "border-blue-600");
+
+      // Clear unanswered card highlight if any
+      const card = document.getElementById(`q-card-${qIdx}`);
+      card.classList.remove("border-rose-400", "ring-2", "ring-rose-200");
+
+      updateProgress();
+    }
+
+    // Update Answered Count
+    function updateProgress() {
+      const answeredCount = userAnswers.filter(v => v !== null).length;
+      document.getElementById("progress-count").textContent = answeredCount;
+    }
+
+    // Timer Functions
+    function startTimer() {
+      stopTimer();
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById("timer-display").textContent = formatTime(secondsElapsed);
+    }
+
+    // Custom Modal Helper
+    function showModal(title, bodyText, buttons) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").textContent = bodyText;
+      const actions = document.getElementById("modal-actions");
+      actions.innerHTML = "";
+      buttons.forEach(btn => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = btn.text;
+        b.className = btn.className;
+        b.onclick = () => {
+          closeModal();
+          if (btn.onClick) btn.onClick();
+        };
+        actions.appendChild(b);
+      });
+      const modal = document.getElementById("custom-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("custom-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // Submit Validation & Confirmation
+    function handleSubmitExam() {
+      const unanswered = [];
+      userAnswers.forEach((ans, idx) => {
+        if (ans === null) unanswered.push(idx + 1);
+      });
+
+      if (unanswered.length > 0) {
+        // Highlight first unanswered question
+        const firstIdx = unanswered[0] - 1;
+        unanswered.forEach(qNum => {
+          const idx = qNum - 1;
+          document.getElementById(`q-card-${idx}`).classList.add("border-rose-400", "ring-2", "ring-rose-200");
+          document.getElementById(`nav-pill-${idx}`).classList.add("border-rose-500", "bg-rose-50", "text-rose-700");
+        });
+
+        showModal(
+          "尚有題目未作答",
+          `您還有第 ${unanswered.join("、")} 題尚未選擇答案，請完成所有題目後再交卷！`,
+          [
+            {
+              text: "前往未作答題目",
+              className: "px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold cursor-pointer",
+              onClick: () => {
+                document.getElementById(`q-card-${firstIdx}`).scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      showModal(
+        "確認交卷",
+        "您已完成全部 10 題作答，確定要送出試卷並計算成績嗎？送出後將無法修改答案。",
+        [
+          {
+            text: "再檢查一下",
+            className: "px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer"
+          },
+          {
+            text: "確定交卷",
+            className: "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer",
+            onClick: gradeExam
+          }
+        ]
+      );
+    }
+
+    // Grade & Show Result
+    function gradeExam() {
+      stopTimer();
+      const paperData = EXAM_BANK[activePaperKey];
+      let correctCount = 0;
+      const optionLetters = ["A", "B", "C", "D"];
+      const questionDetails = [];
+
+      paperData.questions.forEach((item, idx) => {
+        const uAns = userAnswers[idx];
+        const isCorrect = uAns === item.answer;
+        if (isCorrect) {
+          correctCount++;
+        }
+        const chosenLetter = uAns !== null ? optionLetters[uAns] : "未答";
+        const correctLetter = optionLetters[item.answer];
+        questionDetails.push(`${chosenLetter} (${isCorrect ? "O" : "X，正解:" + correctLetter})`);
+      });
+
+      const score = correctCount * 10;
+      const idKey = String(candidateInfo.empId).toUpperCase();
+      const prevScores = getUserScores(idKey);
+      const updatedScores = prevScores.concat([score]);
+      userAttemptHistoryMap[idKey] = updatedScores;
+      persistAttemptsLocally();
+
+      const attemptNumber = updatedScores.length;
+      const avgScore = Math.round((updatedScores.reduce((a, b) => a + b, 0) / updatedScores.length) * 10) / 10;
+
+      const now = new Date();
+      const timeStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+
+      // 準備傳送至 Google Sheets 的資料物件
+      lastSubmittedPayload = {
+        timestamp: timeStr,
+        unit: candidateInfo.unit,
+        name: candidateInfo.name,
+        empId: candidateInfo.empId,
+        attemptNumber: attemptNumber,
+        paperCode: paperData.code,
+        score: score,
+        avgScore: avgScore,
+        correctCount: correctCount,
+        duration: formatTime(secondsElapsed),
+        questionDetails: questionDetails
+      };
+
+      // Populate Result Header
+      const rBadge = document.getElementById("result-paper-badge");
+      rBadge.textContent = paperData.code;
+      rBadge.className = `px-3 py-1 rounded-lg text-xs font-bold text-white ${paperData.badgeClass}`;
+
+      document.getElementById("result-timestamp").textContent = `交卷時間：${timeStr}`;
+      document.getElementById("result-candidate-detail").textContent =
+        `單位／科別：${candidateInfo.unit} ｜ 姓名：${candidateInfo.name} ｜ 身分證字號：${candidateInfo.empId}`;
+
+      const scoreEl = document.getElementById("result-score");
+      scoreEl.textContent = `${score} 分`;
+
+      const avgScoreEl = document.getElementById("result-avg-score");
+      avgScoreEl.textContent = `${avgScore} 分`;
+      avgScoreEl.className = avgScore >= examPolicy.passScore
+        ? "text-4xl font-extrabold text-emerald-600"
+        : avgScore >= 60
+          ? "text-4xl font-extrabold text-amber-600"
+          : "text-4xl font-extrabold text-rose-600";
+
+      document.getElementById("result-attempt-info").textContent =
+        attemptNumber === 1
+          ? `第 1 / 2 次（第 1 次：${score} 分）`
+          : `第 2 / 2 次（${updatedScores[0]} 分 & ${updatedScores[1]} 分）`;
+
+      document.getElementById("result-correct-count").textContent = correctCount;
+      document.getElementById("result-duration").textContent = formatTime(secondsElapsed);
+
+      const secondAttemptBtn = document.getElementById("btn-second-attempt");
+      if (attemptNumber < 2) {
+        secondAttemptBtn.classList.remove("hidden");
+      } else {
+        secondAttemptBtn.classList.add("hidden");
+      }
+
+      const statusTag = document.getElementById("result-status-tag");
+      if (avgScore >= examPolicy.passScore) {
+        statusTag.textContent = `★ 平均達標（達 ${examPolicy.passScore} 分標準）`;
+        statusTag.className = "font-bold text-emerald-700";
+      } else {
+        statusTag.textContent = `平均未達 ${examPolicy.passScore} 分標準${attemptNumber < 2 ? "（可進行第 2 次作答）" : ""}`;
+        statusTag.className = "font-bold text-amber-700";
+      }
+
+      // Render Detailed Review
+      const reviewContainer = document.getElementById("review-container");
+      reviewContainer.innerHTML = "";
+
+      paperData.questions.forEach((item, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === item.answer;
+
+        const card = document.createElement("div");
+        card.className = `bg-white rounded-2xl shadow-sm border p-5 sm:p-6 print-shadow-none ${
+          isCorrect ? "border-emerald-200" : "border-rose-300"
+        }`;
+
+        let optionsHtml = "";
+        item.options.forEach((opt, oIdx) => {
+          let optClass = "border-slate-100 bg-slate-50/50 text-slate-600";
+          let badgeHtml = "";
+
+          if (oIdx === item.answer) {
+            optClass = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+            badgeHtml = `<span class="ml-auto shrink-0 text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">正確答案</span>`;
+          } else if (oIdx === userAns && !isCorrect) {
+            optClass = "border-rose-400 bg-rose-50 text-rose-900 font-medium";
+            badgeHtml = `<span class="ml-auto shrink-0 text-xs font-bold px-2 py-0.5 rounded bg-rose-600 text-white">您的選擇</span>`;
+          }
+
+          optionsHtml += `
+            <div class="flex items-center gap-2.5 p-3 rounded-xl border text-sm ${optClass}">
+              <span>${opt}</span>
+              ${badgeHtml}
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3.5">
+            <div class="flex items-start gap-2.5">
+              <span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold text-white ${
+                isCorrect ? "bg-emerald-600" : "bg-rose-600"
+              }">${idx + 1}</span>
+              <h3 class="text-base font-bold text-slate-900 leading-relaxed">${item.q}</h3>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold ${
+              isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+            }">
+              ${isCorrect ? "＋10 分" : "0 分"}
+            </span>
+          </div>
+          <div class="space-y-2 mb-4 pl-0 sm:pl-9">
+            ${optionsHtml}
+          </div>
+          <div class="ml-0 sm:ml-9 p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <span class="font-bold text-blue-900">💡 法規與重點解析：</span>${item.explanation}
+          </div>
+        `;
+
+        reviewContainer.appendChild(card);
+      });
+
+      // Switch Screen
+      document.getElementById("screen-exam").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // 自動傳送成績至 Google Sheets
+      sendToGoogleSheets(lastSubmittedPayload);
+    }
+
+    // 傳送資料至 Google Apps Script
+    async function sendToGoogleSheets(payload) {
+      const statusBox = document.getElementById("sheets-sync-status");
+      const statusText = document.getElementById("sheets-sync-text");
+      const retryBtn = document.getElementById("btn-retry-sync");
+
+      if (!GOOGLE_APPS_SCRIPT_URL || GOOGLE_APPS_SCRIPT_URL.includes("請在此貼上")) {
+        statusBox.className = "mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 no-print";
+        statusText.textContent = "⚠️ 尚未設定 Google Apps Script 部署網址（GOOGLE_APPS_SCRIPT_URL），目前僅顯示本機計分結果。";
+        retryBtn.classList.add("hidden");
+        return;
+      }
+
+      statusBox.className = "mt-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 no-print";
+      statusText.textContent = "⏳ 正在將測驗成績傳送至 Google 試算表「結果明細」並寄信通知承辦人...";
+      retryBtn.classList.add("hidden");
+
+      try {
+        // 使用 text/plain 避免跨網域 CORS 預檢 (Preflight) 遭 Apps Script 阻擋
+        await fetch(GOOGLE_APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        statusBox.className = "mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 no-print";
+        statusText.textContent = "✅ 測驗成績已成功匯入 Google 試算表「結果明細」，並已寄信通知承辦人（df495147@tzuchi.com.tw）！";
+      } catch (err) {
+        statusBox.className = "mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 no-print";
+        statusText.textContent = "❌ 成績傳送失敗，請檢查網路連線後點選右側按鈕重試。";
+        retryBtn.classList.remove("hidden");
+      }
+    }
+
+    function retrySendToGoogleSheets() {
+      if (lastSubmittedPayload) {
+        sendToGoogleSheets(lastSubmittedPayload);
+      }
+    }
+
+    // Confirm Return Home during active exam
+    function confirmReturnHome() {
+      if (!document.getElementById("screen-exam").classList.contains("hidden")) {
+        showModal(
+          "確定要放棄目前作答嗎？",
+          "返回首頁將會清除目前的作答紀錄與計時，確定要離開嗎？",
+          [
+            {
+              text: "繼續作答",
+              className: "px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer"
+            },
+            {
+              text: "返回首頁",
+              className: "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer",
+              onClick: resetToHome
+            }
+          ]
+        );
+      } else {
+        resetToHome();
+      }
+    }
+
+    function resetToHome() {
+      stopTimer();
+      document.getElementById("screen-exam").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-setup").classList.remove("hidden");
+      document.getElementById("btn-reset-home").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
