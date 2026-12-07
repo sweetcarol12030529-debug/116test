@@ -1041,6 +1041,27 @@
 
       selectedPaperOption = user.assignedPaper || "RANDOM";
       refreshCandidateAttemptUI(user.account);
+      syncCandidateHistoryFromSheets(user.account);
+    }
+
+    async function syncCandidateHistoryFromSheets(accountId) {
+      const idKey = String(accountId || "").trim().toUpperCase();
+      if (!idKey || !GOOGLE_APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(`${GOOGLE_APPS_SCRIPT_URL}?action=getCandidateHistory&empId=${encodeURIComponent(idKey)}`);
+        const json = await res.json();
+        if (json.status === "success" && Array.isArray(json.scores)) {
+          const localScores = getUserScores(idKey);
+          // 以雲端試算表紀錄為準（若雲端筆數較多則同步覆蓋本機紀錄）
+          if (json.scores.length >= localScores.length) {
+            userAttemptHistoryMap[idKey] = json.scores.slice(0, 2);
+            persistAttemptsLocally();
+            refreshCandidateAttemptUI(idKey);
+          }
+        }
+      } catch (e) {
+        // 若網路離線則維持本機紀錄檢核
+      }
     }
 
     function refreshCandidateAttemptUI(accountId) {
