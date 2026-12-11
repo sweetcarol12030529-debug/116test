@@ -1785,7 +1785,7 @@
       }
     }
 
-    function handlePortalLogin() {
+    async function handlePortalLogin() {
       const acc = document.getElementById("login-account").value.trim();
       const pwd = document.getElementById("login-password").value.trim();
       const errBox = document.getElementById("login-error-box");
@@ -1803,6 +1803,9 @@
         }
         return;
       }
+
+      // 登入前自動向試算表同步最新使用者名單，確保其他裝置剛新增的名單可立即登入
+      await syncUsersFromSheets(true);
 
       // 考生身分驗證（帳號不分英文字母大小寫）
       const matchedUser = authorizedUsers.find(
@@ -2383,6 +2386,7 @@
       if (!authorizedUsers[index]) return;
       authorizedUsers[index].assignedPaper = newPaper;
       persistUsersLocally();
+      saveUsersToSheets();
     }
 
     function toggleUserActive(index) {
@@ -2390,6 +2394,7 @@
       authorizedUsers[index].active = !authorizedUsers[index].active;
       persistUsersLocally();
       renderUsersTable();
+      saveUsersToSheets();
     }
 
     function openUserEditorModal(index) {
@@ -2467,6 +2472,7 @@
       persistUsersLocally();
       renderUsersTable();
       closeUserEditorModal();
+      saveUsersToSheets();
     }
 
     // ==========================================
@@ -2631,8 +2637,9 @@
       const statusEl = document.getElementById("user-sync-status");
       if (statusEl) {
         statusEl.className = "p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs sm:text-sm font-medium";
-        statusEl.textContent = `📥 批次匯入完成（新增 ${addedCount} 筆、更新 ${updatedCount} 筆、略過 ${skippedCount} 筆）！請記得點擊「☁️ 同步儲存至試算表」以完成雲端同步。`;
+        statusEl.textContent = `📥 批次匯入完成（新增 ${addedCount} 筆、更新 ${updatedCount} 筆、略過 ${skippedCount} 筆），正在自動同步至試算表...`;
       }
+      saveUsersToSheets();
     }
 
     function deleteUserPermission(index) {
@@ -2640,7 +2647,7 @@
       if (!target) return;
       showModal(
         "確認刪除使用者",
-        `確定要刪除使用者「${target.unit}｜${target.name}（${target.account}）」嗎？刪除後請記得點擊「☁️ 同步儲存至試算表」。`,
+        `確定要刪除使用者「${target.unit}｜${target.name}（${target.account}）」嗎？刪除後將同步更新試算表名單。`,
         [
           { text: "取消", className: "px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer" },
           {
@@ -2650,6 +2657,7 @@
               authorizedUsers.splice(index, 1);
               persistUsersLocally();
               renderUsersTable();
+              saveUsersToSheets();
             }
           }
         ]
@@ -2660,7 +2668,7 @@
       const statusEl = document.getElementById("user-sync-status");
       if (!GOOGLE_APPS_SCRIPT_URL) return;
       statusEl.className = "p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-medium";
-      statusEl.textContent = "⏳ 正在將使用者權限名單同步寫入 Google 試算表「使用者權限」分頁...";
+      statusEl.textContent = "⏳ 正在將使用者權限名單寫入並更新至 Google 試算表「使用者權限」分頁...";
 
       try {
         await fetch(GOOGLE_APPS_SCRIPT_URL, {
@@ -2674,7 +2682,7 @@
           })
         });
         statusEl.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium";
-        statusEl.textContent = `✅ 已將 ${authorizedUsers.length} 筆使用者權限同步儲存至 Google 試算表！`;
+        statusEl.textContent = `✅ 已自動將 ${authorizedUsers.length} 筆使用者權限寫入並更新至 Google 試算表！`;
       } catch (e) {
         statusEl.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium";
         statusEl.textContent = "❌ 同步失敗，請確認網路連線與 Apps Script 部署狀態。";
