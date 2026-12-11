@@ -168,6 +168,9 @@
             <button type="button" onclick="openUserEditorModal(null)" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
               ➕ 新增使用者
             </button>
+            <button type="button" onclick="openBatchImportModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              📥 批次匯入名單
+            </button>
             <button type="button" onclick="saveUsersToSheets()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
               ☁️ 同步儲存至試算表
             </button>
@@ -579,6 +582,66 @@
         </button>
         <button type="button" onclick="saveUserPermission()" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold cursor-pointer">
           儲存使用者
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch User Import Modal -->
+  <div id="batch-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-lg font-bold text-slate-900">📥 批次匯入使用者名單</h3>
+        <button type="button" onclick="closeBatchImportModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs sm:text-sm text-indigo-950 space-y-1.5 mb-4">
+        <div class="font-bold">📌 匯入欄位順序說明（支援上傳 CSV 檔，或直接從 Excel 複製貼上）：</div>
+        <div class="font-mono text-xs bg-white/80 px-2.5 py-1.5 rounded-lg border border-indigo-100 text-slate-800">
+          帳號（身分證字號）, 密碼, 單位／科別, 姓名, 指派卷別（選填）, 啟用狀態（選填）
+        </div>
+        <ul class="list-disc list-inside text-xs text-indigo-900 space-y-0.5 pt-1">
+          <li>「指派卷別」可填 <code class="font-bold">RANDOM</code>（隨機抽卷）或 <code class="font-bold">A</code>～<code class="font-bold">F</code>，留空預設為 <code class="font-bold">RANDOM</code>。</li>
+          <li>「啟用狀態」可填 <code class="font-bold">啟用</code>／<code class="font-bold">TRUE</code> 或 <code class="font-bold">停用</code>／<code class="font-bold">FALSE</code>，留空預設為啟用。</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer transition">
+          <span>📂 選擇 CSV 檔案上傳</span>
+          <input type="file" id="batch-import-file" accept=".csv,.txt" onchange="handleBatchImportFileUpload(event)" class="hidden" />
+        </label>
+        <button type="button" onclick="downloadBatchImportTemplate()" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold cursor-pointer transition">
+          📄 下載 CSV 範例範本
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <label for="batch-import-textarea" class="block text-xs font-bold text-slate-700 mb-1.5">
+          或直接貼上名單內容（每行一筆，支援逗號或 Excel 複製的 Tab 分隔）：
+        </label>
+        <textarea id="batch-import-textarea" rows="6" oninput="previewBatchImportData()" placeholder="A123456789,123,企劃室,王小明,RANDOM,啟用&#10;B234567890,123,護理部,林美玲,A,啟用&#10;C112233445,123,醫務室,陳大華" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2 text-xs sm:text-sm">
+          <span class="font-bold text-slate-700">重複帳號處理方式：</span>
+          <select id="batch-duplicate-mode" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            <option value="overwrite">覆蓋更新既有資料（密碼/單位/姓名/卷別）</option>
+            <option value="skip">略過已存在的重複帳號</option>
+          </select>
+        </div>
+        <span id="batch-preview-badge" class="text-xs font-bold text-slate-500">尚未輸入資料</span>
+      </div>
+
+      <div id="batch-import-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold leading-relaxed"></div>
+
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeBatchImportModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">
+          取消
+        </button>
+        <button type="button" onclick="executeBatchImportUsers()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">
+          ✅ 確認匯入名單
         </button>
       </div>
     </div>
@@ -2404,6 +2467,172 @@
       persistUsersLocally();
       renderUsersTable();
       closeUserEditorModal();
+    }
+
+    // ==========================================
+    // Batch Import Users (CSV Upload & Excel Paste)
+    // ==========================================
+    function openBatchImportModal() {
+      document.getElementById("batch-import-textarea").value = "";
+      document.getElementById("batch-import-file").value = "";
+      document.getElementById("batch-import-error").classList.add("hidden");
+      document.getElementById("batch-preview-badge").textContent = "尚未輸入資料";
+      const modal = document.getElementById("batch-import-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeBatchImportModal() {
+      const modal = document.getElementById("batch-import-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function downloadBatchImportTemplate() {
+      const csvRows = [
+        ["帳號（身分證字號）", "密碼", "單位／科別", "姓名", "指派卷別（RANDOM或A~F）", "啟用狀態（啟用/停用）"],
+        ["A123456789", "123", "企劃室", "王小明", "RANDOM", "啟用"],
+        ["B234567890", "123", "護理部", "林美玲", "A", "啟用"],
+        ["C112233445", "123", "醫務室", "陳大華", "RANDOM", "啟用"]
+      ];
+      const csvContent = "\uFEFF" + csvRows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "健康台灣深耕計畫_使用者匯入範本.csv";
+      link.click();
+    }
+
+    function handleBatchImportFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target.result || "").replace(/^\uFEFF/, "");
+        document.getElementById("batch-import-textarea").value = content;
+        previewBatchImportData();
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function parseBatchImportLines(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      const validUsers = [];
+      const errors = [];
+      const validPapers = ["RANDOM", "A", "B", "C", "D", "E", "F"];
+
+      lines.forEach((line, idx) => {
+        // 自動支援 Excel 複製的 Tab (\t) 或 CSV 逗號 (,)
+        const delimiter = line.includes("\t") ? "\t" : ",";
+        const cols = line.split(delimiter).map(c => c.trim().replace(/^["']|["']$/g, ""));
+
+        // 自動略過表頭列
+        if (
+          idx === 0 &&
+          (cols[0].includes("帳號") || cols[0].includes("身分證") || cols[0].toLowerCase() === "account")
+        ) {
+          return;
+        }
+
+        const account = (cols[0] || "").toUpperCase();
+        const password = cols[1] || "";
+        const unit = cols[2] || "";
+        const name = cols[3] || "";
+        let rawPaper = (cols[4] || "RANDOM").toUpperCase();
+        if (rawPaper.includes("隨機")) rawPaper = "RANDOM";
+        rawPaper = rawPaper.replace("卷", "").trim();
+        const assignedPaper = validPapers.includes(rawPaper) ? rawPaper : "RANDOM";
+
+        const rawActive = (cols[5] || "TRUE").toUpperCase();
+        const active = !(rawActive === "FALSE" || rawActive === "0" || rawActive === "停用" || rawActive === "否");
+
+        if (!account || !password || !unit || !name) {
+          errors.push(`第 ${idx + 1} 行格式不完整（須包含帳號、密碼、單位、姓名）：${line}`);
+          return;
+        }
+
+        validUsers.push({ account, password, unit, name, assignedPaper, active });
+      });
+
+      return { validUsers, errors };
+    }
+
+    function previewBatchImportData() {
+      const rawText = document.getElementById("batch-import-textarea").value;
+      const badgeEl = document.getElementById("batch-preview-badge");
+      const errEl = document.getElementById("batch-import-error");
+
+      if (!rawText.trim()) {
+        badgeEl.textContent = "尚未輸入資料";
+        badgeEl.className = "text-xs font-bold text-slate-500";
+        errEl.classList.add("hidden");
+        return;
+      }
+
+      const { validUsers, errors } = parseBatchImportLines(rawText);
+      badgeEl.textContent = `已辨識 ${validUsers.length} 筆有效名單` + (errors.length > 0 ? `（${errors.length} 筆格式有誤）` : "");
+      badgeEl.className = validUsers.length > 0 ? "text-xs font-bold text-emerald-700" : "text-xs font-bold text-rose-600";
+
+      if (errors.length > 0) {
+        errEl.innerHTML = errors.slice(0, 5).join("<br>") + (errors.length > 5 ? `<br>...等共 ${errors.length} 筆錯誤` : "");
+        errEl.classList.remove("hidden");
+      } else {
+        errEl.classList.add("hidden");
+      }
+    }
+
+    function executeBatchImportUsers() {
+      const rawText = document.getElementById("batch-import-textarea").value;
+      const errEl = document.getElementById("batch-import-error");
+      const dupMode = document.getElementById("batch-duplicate-mode").value;
+
+      if (!rawText.trim()) {
+        errEl.textContent = "請先上傳 CSV 檔案或貼上要匯入的使用者名單。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const { validUsers, errors } = parseBatchImportLines(rawText);
+      if (validUsers.length === 0) {
+        errEl.innerHTML = errors.length > 0 ? errors.slice(0, 5).join("<br>") : "未偵測到任何有效的使用者資料，請檢查欄位格式。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      let addedCount = 0;
+      let updatedCount = 0;
+      let skippedCount = 0;
+
+      validUsers.forEach(item => {
+        const existingIdx = authorizedUsers.findIndex(
+          u => String(u.account).trim().toUpperCase() === item.account
+        );
+        if (existingIdx !== -1) {
+          if (dupMode === "overwrite") {
+            authorizedUsers[existingIdx] = item;
+            updatedCount++;
+          } else {
+            skippedCount++;
+          }
+        } else {
+          authorizedUsers.push(item);
+          addedCount++;
+        }
+      });
+
+      persistUsersLocally();
+      renderUsersTable();
+      closeBatchImportModal();
+
+      const statusEl = document.getElementById("user-sync-status");
+      if (statusEl) {
+        statusEl.className = "p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs sm:text-sm font-medium";
+        statusEl.textContent = `📥 批次匯入完成（新增 ${addedCount} 筆、更新 ${updatedCount} 筆、略過 ${skippedCount} 筆）！請記得點擊「☁️ 同步儲存至試算表」以完成雲端同步。`;
+      }
     }
 
     function deleteUserPermission(index) {
